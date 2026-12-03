@@ -1,24 +1,14 @@
 import express from "express";
+import cors from "cors";
+import authRoutes from "./routes/authRoutes.js";
+import testRoutes from "./routes/testRoutes.js";
 
 const app = express();
 
 app.use(express.json());
+app.use(cors());
 
-app.post("/api/auth/login", (req, res) => {
-  const { username, password } = req.body ?? {};
-
-  if (
-    typeof username !== "string" ||
-    !username.trim() ||
-    typeof password !== "string" ||
-    !password
-  )
-   {
-    return res.status(400).json({ message: 'Enter your username and password.'})
-  }
-    return res.status(501).json({
-        message: 'Express received the login request. Account verification is pending.',
-    });
-});
+app.use("/api/auth", authRoutes);
+app.use("/api/test", testRoutes);
 
 export default app;

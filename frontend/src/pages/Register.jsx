@@ -1,5 +1,5 @@
 export default function Register() {
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const fields = new FormData(event.currentTarget);
@@ -10,14 +10,40 @@ export default function Register() {
       return;
     }
 
-    const registration = {
-      username: fields.get("username"),
-      email: fields.get("email"),
-      full_name: fields.get("full_name"),
-      password,
-    };
-    window.location.assign("/register/thanks");
-    // Send registration to Express when the endpoint is ready
+  const registration = {
+  username: fields.get("username"),
+  email: fields.get("email"),
+  full_name: fields.get("full_name"),
+  password,
+};
+
+// Send registration to Express
+try {
+  const response = await fetch(
+    "http://127.0.0.1:3000/api/auth/register",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(registration),
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    alert(result.message);
+    return;
+  }
+
+  window.location.assign("/register/thanks");
+  // Send registration to Express when the endpoint is ready
+
+} catch (error) {
+  console.error("Register Error:", error);
+  alert("Cannot connect to server.");
+}
   }
   return (
     <>
