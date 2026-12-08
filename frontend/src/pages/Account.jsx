@@ -3,7 +3,34 @@ import { useEffect, useState } from "react";
 export default function Account() {
   const [user, setUser] = useState(null);
   const [message, setMessage] = useState("Loading profile…");
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
 
+
+  async function handleLogout() {
+    const token = sessionStorage.getItem("nimsSessionToken");
+    setLoggingOut(true);
+    setLogoutError("");
+
+    try {
+      if (token) {
+        const response = await fetch("/api/auth/logout", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (!response.ok && response.status !== 401) {
+          throw new Error("Logout request failed");
+        }
+      }
+
+      sessionStorage.removeItem("nimsSessionToken");
+      window.location.replace("/");
+    } catch {
+      setLogoutError("Couldn’t log out. Try again.");
+      setLoggingOut(false);
+    }
+  }
   useEffect(() => {
     const token = sessionStorage.getItem("nimsSessionToken");
 
@@ -75,9 +102,10 @@ export default function Account() {
 
       <section aria-labelledby="account-session-title">
         <h2 id="account-session-title">Session</h2>
-        <button type="button" disabled>
-          Log out
+        <button type="button" disabled={loggingOut} onClick={handleLogout}>
+          {loggingOut ? "Logging out…" : "Log out"}
         </button>
+        {logoutError && <p role="alert">{logoutError}</p>}
       </section>
     </main>
   );
