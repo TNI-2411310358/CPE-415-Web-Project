@@ -85,7 +85,14 @@
     "managementIp": "Management IP",
     "other": "Other",
     "cancel": "Cancel",
-    "save": "Save device"
+    "save": "Save device",
+    "loading": "Loading devices…",
+    "loadFailed": "Could not load saved devices. Reload to try again.",
+    "saving": "Saving…",
+    "saveFailed": "Could not save the device. Try again.",
+    "duplicateIp": "You already saved a device with this IP address.",
+    "invalidDevice": "Check the device name, type, IP address, and location.",
+    "empty": "No devices saved yet."
   },
   "dashboard": {
     "description": "Review network health and prioritize devices that need attention. Sample data.",
