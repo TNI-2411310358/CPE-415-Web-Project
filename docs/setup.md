@@ -1,13 +1,19 @@
 # NIMS development setup
 
-NIMS has a React frontend and an Express backend. The initial login and registration screens are available for local development.
+NIMS has a React frontend and an Express backend with database-backed authentication.
 
 ## Login and registration
 
 - The login screen opens at `/` and links to the registration form at `/register`.
-- Login submits a username and password to `POST /api/auth/login` through the Vite development proxy. Express returns HTTP 400 for missing credentials and HTTP 501 for a valid request while account verification is pending.
-- Registration collects a username, email, full name, and password. It checks that both password fields match and offers a role selector with Viewer as the default and Administrator as the other option. The selector is UI-only.
-- Registration redirects to `/register/thanks` after matching passwords. The thank-you component exists, but that URL currently renders the login screen. Account creation and database integration are pending.
+- Login submits credentials to `POST /api/auth/login` through the Vite development proxy. On success, React stores the session token for the current tab and opens `/devices`.
+- Registration checks password confirmation and submits the account details to Express. Public accounts are assigned Viewer. Successful registration opens `/register/thanks`, which returns to Login after three seconds.
+
+## Application pages
+
+- `/devices` displays sample devices and four sample summary counts. **Add Device** opens a form and adds the new device to the list for the current page visit. Saving and loading per-user devices through the API is pending.
+- `/dashboard` shows sample device counts and a **Needs attention** list with a link to Devices.
+- `/account` loads the signed-in user's name, username, email, and role using the session token. A missing or expired session returns to Login. The Log out button is disabled while its frontend integration is pending.
+- `/topology` and `/settings` are placeholders.
 
 | Folder | Purpose |
 | --- | --- |
@@ -15,35 +21,12 @@ NIMS has a React frontend and an Express backend. The initial login and registra
 | `frontend/src/` | React entry point, components, pages, API clients, and styles |
 | `backend/src/` | Express app and server, configuration, database access, routes, controllers, services, repositories, and middleware |
 | `backend/tests/` | Backend tests |
-| `database/` | MySQL migrations and seed data |
+| `database/` | Initial SQL dump for users and sessions, with folders reserved for migrations and seeds |
 | `docs/` | Project documentation |
 
 ## Install and run
 
-Use Node.js 22.12+ on the 22.x release line, or Node.js 24+. From the NIMS project folder, install dependencies using the committed npm lockfiles.
-
-```sh
-npm --prefix frontend ci
-npm --prefix backend ci
-```
-
-Start the frontend in one terminal.
-
-```sh
-npm --prefix frontend run dev
-```
-
-Open the URL Vite prints to see the login screen. It usually uses `http://localhost:5173` and chooses another port if that one is busy.
-
-Start the backend in a second terminal.
-
-```sh
-npm --prefix backend run dev
-```
-
-Express listens at `http://127.0.0.1:3000` by default. Watch mode restarts the server when source files change. An HTTP 404 at the backend root is expected.
-
-The backend can start without `.env`. To change the port, copy `backend/.env.example` to `backend/.env`, set `PORT`, and restart the backend. The template includes placeholders for future MySQL credentials. Git ignores the local `.env` file.
+Follow the [local CLI setup guide](local-setup-cli.md) for dependencies, database import, and startup commands.
 
 ## Build the frontend
 

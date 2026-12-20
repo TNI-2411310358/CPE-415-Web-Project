@@ -18,6 +18,11 @@ export default function Login() {
         }),
       });
       const data = await response.json();
+      if (response.ok && data.success){
+        sessionStorage.setItem('nimsSessionToken', data.data.token);
+          window.location.replace('/devices');
+          return;
+      }
       setMessage(data.message);
     } catch {
       setMessage('Could not get a response from the login server.');
