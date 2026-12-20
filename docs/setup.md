@@ -2,6 +2,8 @@
 
 NIMS has a React frontend and an Express backend with database-backed authentication.
 
+The [frontend codebase guide](front/README.md) covers pages, components, and API calls. The [backend codebase guide](back/README.md) covers the Express request flow, authentication, and database access.
+
 ## Login and registration
 
 - The login screen opens at `/` and links to the registration form at `/register`.
@@ -12,8 +14,9 @@ NIMS has a React frontend and an Express backend with database-backed authentica
 
 - `/devices` displays sample devices and four sample summary counts. **Add Device** opens a form and adds the new device to the list for the current page visit. Saving and loading per-user devices through the API is pending.
 - `/dashboard` shows sample device counts and a **Needs attention** list with a link to Devices.
-- `/account` loads the signed-in user's name, username, email, and role using the session token. A missing or expired session returns to Login. The Log out button is disabled while its frontend integration is pending.
-- `/topology` and `/settings` are placeholders.
+- `/account` loads the signed-in user's name, username, email, and role using the session token. A missing or expired session returns to Login. **Log out** ends the session and returns to Login.
+- `/topology` is a placeholder.
+- `/settings` provides local date, time, and language preferences with English and Thai translations.
 
 | Folder | Purpose |
 | --- | --- |

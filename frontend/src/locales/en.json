@@ -1,0 +1,16 @@
+{
+  "settings": {
+    "title": "Settings",
+    "dateAndTime": "Date & time",
+    "timeZone": "Time zone",
+    "browserTimeZone": "Use browser time zone",
+    "bangkok": "Bangkok (UTC+7)",
+    "utc": "UTC",
+    "timeFormat": "Time format",
+    "hour12": "12-hour",
+    "hour24": "24-hour",
+    "preview": "Preview",
+    "localization": "Localization",
+    "language": "Language"
+  }
+}
