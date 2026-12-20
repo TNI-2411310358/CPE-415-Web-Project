@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { isIP } from "node:net";
 import { authMiddleware } from "../middleware/authMiddleware.js";
-import { createDevice, listDevices, updateDevice } from "../repositories/deviceRepository.js";
+import { createDevice, listDevices, removeDevice, updateDevice } from "../repositories/deviceRepository.js";
 import { runInitialDeviceCheck } from "../services/initialDeviceCheck.js";
 
 const router = Router();
@@ -41,15 +41,26 @@ router.post("/", validateDevice, async (req, res) => {
   res.status(201).json(device);
 });
 
-router.put("/:id", validateDevice, async (req, res) => {
-  const id = Number(req.params.id);
-  if (!/^\d+$/.test(req.params.id) || id < 1 || id > 4294967295) {
+router.param("id", (req, res, next, value) => {
+  const id = Number(value);
+  if (!/^\d+$/.test(value) || id < 1 || id > 4294967295) {
     return res.status(404).json({ code: "notFound" });
   }
+  res.locals.deviceId = id;
+  next();
+});
 
-  const device = await updateDevice(req.user.id, id, res.locals.device);
+router.put("/:id", validateDevice, async (req, res) => {
+  const device = await updateDevice(req.user.id, res.locals.deviceId, res.locals.device);
   if (!device) return res.status(404).json({ code: "notFound" });
   res.json(device);
+});
+
+router.delete("/:id", async (req, res) => {
+  if (!await removeDevice(req.user.id, res.locals.deviceId)) {
+    return res.status(404).json({ code: "notFound" });
+  }
+  res.json({ success: true });
 });
 
 router.use((error, _req, res, _next) => {

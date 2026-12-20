@@ -1,26 +1,13 @@
+import { networkRequest } from "../services/network.js";
 import { createDateTimeFormatter } from "../services/dateTime.js";
 import { useState } from "react";
 import { useLocale } from "../locales/LocaleProvider.jsx";
 
-async function networkRequest(path, options = {}) {
-  const token = sessionStorage.getItem("nimsSessionToken");
-  const response = await fetch(`/api/network/${path}`, {
-    ...options,
-    headers: { ...options.headers, Authorization: `Bearer ${token ?? ""}` },
-  });
-
-  if (response.status === 401) throw new Error("signIn");
-  if (response.status === 403) throw new Error("adminRequired");
-
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.code ?? "requestFailed");
-  return data;
-}
-
-export default function NetworkDiscovery({ onScanComplete }) {
+export default function NetworkDiscovery({ devices, onScanComplete, onAddDiscovered }) {
   const { language, text } = useLocale();
   const clock = createDateTimeFormatter(language);
   const labels = text.discovery;
+  const savedByIp = devices && new Map(devices.map((device) => [device.ipAddress, device]));
   const [interfaces, setInterfaces] = useState(null);
   const [address, setAddress] = useState("");
   const [scan, setScan] = useState(null);
@@ -101,21 +88,30 @@ export default function NetworkDiscovery({ onScanComplete }) {
               <th scope="col">{text.devices.status}</th>
               <th scope="col">{labels.responseTime}</th>
               <th scope="col">{labels.checked}</th>
+              <th scope="col" aria-label={text.devices.actions} />
             </tr>
           </thead>
           <tbody>
-            {scan.results.map((host) => (
-              <tr key={host.ip}>
-                <th scope="row">{host.ip}</th>
-                <td>{host.device?.name ?? "—"}</td>
-                <td>{host.device
-                  ? (host.device.type === "Other" ? text.devices.other : host.device.type)
-                  : (host.result === "reply" ? labels.endDevice : "—")}</td>
-                <td>{labels[host.result]}</td>
-                <td>{host.responseMs === null ? "—" : `${host.responseMs} ms`}</td>
-                <td>{clock.format(new Date(host.checkedAt))}</td>
-              </tr>
-            ))}
+            {scan.results.map((host) => {
+              const device = savedByIp ? savedByIp.get(host.ip) : host.device;
+              return (
+                <tr key={host.ip}>
+                  <th scope="row">{host.ip}</th>
+                  <td>{device?.name ?? "—"}</td>
+                  <td>{device
+                    ? (device.type === "Other" ? text.devices.other : device.type)
+                    : (host.result === "reply" ? labels.endDevice : "—")}</td>
+                  <td>{labels[host.result]}</td>
+                  <td>{host.responseMs === null ? "—" : `${host.responseMs} ms`}</td>
+                  <td>{clock.format(new Date(host.checkedAt))}</td>
+                  <td>{onAddDiscovered && !device && host.result === "reply" && (
+                    <button type="button" onClick={() => onAddDiscovered(host.ip)}>
+                      {labels.addDiscovered}
+                    </button>
+                  )}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       )}

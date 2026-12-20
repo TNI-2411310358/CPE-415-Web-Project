@@ -1,5 +1,6 @@
 import { useState } from "react";
 import LanguageSelect from "../components/LanguageSelect.jsx";
+import NetworkMonitoring from "../components/NetworkMonitoring.jsx";
 import { useLocale } from "../locales/LocaleProvider.jsx";
 
 import { clockStorageKeys, createDateTimeFormatter, readClockPreferences, timeZones } from "../services/dateTime.js";
@@ -43,6 +44,7 @@ export default function Settings() {
         <legend>{text.localization}</legend>
         <LanguageSelect id="settings-language" />
       </fieldset>
+      <NetworkMonitoring clockPreferences={preferences} />
     </main>
   );
 }

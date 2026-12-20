@@ -1,23 +1,19 @@
-import { checkAddresses, isPrivateIPv4 } from "../../check-devices.mjs";
-import { listDevices, recordDeviceReplies } from "../repositories/deviceRepository.js";
-import { privateInterfaces } from "./hostNetwork.js";
+import { checkAddresses } from "../../check-devices.mjs";
+import { listDeviceOwners, listDevices, recordDeviceChecks } from "../repositories/deviceRepository.js";
+import { CHECK_INTERVAL_MINUTES, canCheckAddress, monitoringNetworks } from "./monitoringNetwork.js";
+import { recordAutomaticCheck } from "../repositories/monitoringRepository.js";
 
 const pending = new Map();
 
 async function checkInventory(ownerId) {
-  const prefixOf = (ip) => ip.slice(0, ip.lastIndexOf("."));
-  const prefixes = new Set(privateInterfaces()
-    .filter(({ canScan }) => canScan)
-    .map(({ address }) => prefixOf(address)));
+  const networks = await monitoringNetworks();
   const devices = await listDevices(ownerId);
-  const targets = devices.map(({ ipAddress }) => ipAddress).filter((ip) =>
-    isPrivateIPv4(ip) && prefixes.has(prefixOf(ip)) && !ip.endsWith(".0") && !ip.endsWith(".255"),
-  );
+  const targets = devices.map(({ ipAddress }) => ipAddress)
+    .filter((ip) => canCheckAddress(ip, networks));
 
-  const results = await checkAddresses(targets);
-  const replies = results.filter(({ result }) => result === "reply");
-  await recordDeviceReplies(ownerId, replies);
-  return replies.length ? listDevices(ownerId) : devices;
+  if (!targets.length) return devices;
+  await recordDeviceChecks(ownerId, await checkAddresses(targets));
+  return listDevices(ownerId);
 }
 
 export function runInitialDeviceCheck(ownerId) {
@@ -25,4 +21,32 @@ export function runInitialDeviceCheck(ownerId) {
     pending.set(ownerId, checkInventory(ownerId).finally(() => pending.delete(ownerId)));
   }
   return pending.get(ownerId);
+}
+
+export function scheduleDeviceChecks() {
+  const intervalMs = CHECK_INTERVAL_MINUTES * 60 * 1000;
+  let running = false;
+
+  const timer = setInterval(async () => {
+    if (running) return;
+    running = true;
+
+    try {
+      const owners = await listDeviceOwners();
+      for (const ownerId of owners) {
+        try {
+          await runInitialDeviceCheck(ownerId);
+        } catch (error) {
+          console.error("Scheduled device check failed for an inventory:", error.message);
+        }
+      }
+      await recordAutomaticCheck();
+    } catch (error) {
+      console.error("Could not load inventories for the scheduled device check:", error.message);
+    } finally {
+      running = false;
+    }
+  }, intervalMs);
+
+  return timer.unref();
 }
