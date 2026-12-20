@@ -1,6 +1,7 @@
 import { useLocale } from "../locales/LocaleProvider.jsx";
 import SummaryCard from "../components/SummaryCard.jsx";
 import DeviceList from "../components/DeviceList.jsx";
+import NetworkDiscovery from "../components/NetworkDiscovery.jsx";
 import { useRef, useState } from "react";
 
 const initialDevices = [
@@ -125,6 +126,7 @@ export default function Devices() {
       </dialog>
 
       <DeviceList devices={devices} />
+      <NetworkDiscovery />
     </main>
   );
 }

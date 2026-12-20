@@ -95,5 +95,25 @@
     "unreachable": "接続不可",
     "attention": "要確認",
     "openList": "デバイス一覧を開く"
+  },
+  "discovery": {
+    "title": "ネットワーク探索",
+    "load": "サーバーのインターフェースを取得",
+    "loading": "インターフェースを読み込み中…",
+    "scanning": "選択したサブネットを探索中…",
+    "interface": "サーバーインターフェース",
+    "choose": "インターフェースを選択",
+    "scan": "サブネットを探索",
+    "noNetworks": "探索には Linux または WSL に直接接続されたプライベート /24 が必要です。",
+    "signIn": "ネットワーク探索を利用するにはログインしてください。",
+    "adminRequired": "ネットワーク探索には管理者アカウントが必要です。",
+    "invalidNetwork": "サーバーに接続されたプライベート /24 を選択してください。",
+    "scanRunning": "探索が実行中です。完了後に再試行してください。",
+    "requestFailed": "ネットワーク探索を完了できませんでした。",
+    "responseTime": "応答時間",
+    "checked": "最終確認",
+    "reply": "応答あり",
+    "no_reply": "応答なし",
+    "check_error": "確認に失敗"
   }
 }

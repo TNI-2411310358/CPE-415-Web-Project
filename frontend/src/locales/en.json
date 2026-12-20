@@ -95,5 +95,25 @@
     "unreachable": "Unreachable",
     "attention": "Needs attention",
     "openList": "Open device list"
+  },
+  "discovery": {
+    "title": "Network discovery",
+    "load": "Load server interfaces",
+    "loading": "Loading interfaces…",
+    "scanning": "Scanning the selected subnet…",
+    "interface": "Server interface",
+    "choose": "Choose an interface",
+    "scan": "Scan subnet",
+    "noNetworks": "Scanning requires a directly connected private /24 on a Linux or WSL server.",
+    "signIn": "Sign in to use network discovery.",
+    "adminRequired": "Network discovery requires an administrator account.",
+    "invalidNetwork": "Choose a private /24 connected to the server.",
+    "scanRunning": "A scan is already running. Try again when it finishes.",
+    "requestFailed": "Could not complete network discovery.",
+    "responseTime": "Response time",
+    "checked": "Last checked",
+    "reply": "Replied",
+    "no_reply": "No reply",
+    "check_error": "Check failed"
   }
 }
