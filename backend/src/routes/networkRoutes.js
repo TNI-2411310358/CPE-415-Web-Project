@@ -2,6 +2,7 @@ import { Router } from "express";
 import { isPrivateIPv4, scanSubnet } from "../../check-devices.mjs";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { allowRoles } from "../middleware/roleMiddleware.js";
+import { listDevices, recordDeviceReplies } from "../repositories/deviceRepository.js";
 import { readHostInterfaces } from "../services/hostNetwork.js";
 
 const router = Router();
@@ -38,7 +39,22 @@ router.post("/scan", async (req, res) => {
   scanning = true;
   try {
     const scan = await scanSubnet(network.address);
-    res.json(scan);
+    const replies = scan.results.filter(({ result }) => result === "reply");
+    await recordDeviceReplies(req.user.id, replies);
+
+    const devicesByIp = new Map((await listDevices(req.user.id)).map((device) => [device.ipAddress, device]));
+    res.json({
+      ...scan,
+      results: scan.results.map((result) => {
+        const device = devicesByIp.get(result.ip);
+        return {
+          ...result,
+          device: device ? {
+            id: device.id, name: device.name, type: device.type, lastSeenAt: device.lastSeenAt,
+          } : null,
+        };
+      }),
+    });
   } finally {
     scanning = false;
   }

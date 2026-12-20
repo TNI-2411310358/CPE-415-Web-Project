@@ -16,7 +16,7 @@ async function networkRequest(path, options = {}) {
   return data;
 }
 
-export default function NetworkDiscovery() {
+export default function NetworkDiscovery({ onScanComplete }) {
   const { language, text } = useLocale();
   const labels = text.discovery;
   const [interfaces, setInterfaces] = useState(null);
@@ -45,11 +45,13 @@ export default function NetworkDiscovery() {
     setError("");
     setScan(null);
     try {
-      setScan(await networkRequest("scan", {
+      const result = await networkRequest("scan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ address }),
-      }));
+      });
+      setScan(result);
+      onScanComplete(result.results);
     } catch (error) {
       setError(error.message);
     } finally {
@@ -92,6 +94,8 @@ export default function NetworkDiscovery() {
           <thead>
             <tr>
               <th scope="col">{text.devices.ip}</th>
+              <th scope="col">{text.devices.device}</th>
+              <th scope="col">{text.devices.type}</th>
               <th scope="col">{text.devices.status}</th>
               <th scope="col">{labels.responseTime}</th>
               <th scope="col">{labels.checked}</th>
@@ -101,6 +105,10 @@ export default function NetworkDiscovery() {
             {scan.results.map((host) => (
               <tr key={host.ip}>
                 <th scope="row">{host.ip}</th>
+                <td>{host.device?.name ?? "—"}</td>
+                <td>{host.device
+                  ? (host.device.type === "Other" ? text.devices.other : host.device.type)
+                  : (host.result === "reply" ? labels.endDevice : "—")}</td>
                 <td>{labels[host.result]}</td>
                 <td>{host.responseMs === null ? "—" : `${host.responseMs} ms`}</td>
                 <td>{new Date(host.checkedAt).toLocaleString(language)}</td>

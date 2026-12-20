@@ -18,3 +18,10 @@
 6. [NetworkDiscovery.jsx](../frontend/src/components/NetworkDiscovery.jsx) adds the interface picker and result table to Devices. Its labels and messages follow the current English, Thai, or Japanese locale.
 
 This first step runs discovery on demand. Saved device enrollment, scheduled heartbeats, and the Network Monitoring section in Settings are future steps.
+
+## Match scan replies to saved devices
+
+1. Apply [migration 002](../database/migrations/002_add_device_last_seen.sql) after the device inventory migration.
+2. A scan matches each address against the scanning administrator's own saved inventory. Saved devices appear by name and type. A reply from an address outside that inventory appears as **End device** in the results.
+3. A reply from a saved address updates **Last ping reply** in the inventory. Misses and probe errors preserve the previous timestamp. A ping confirms reachability at that address at the time of the check.
+4. End devices remain in the scan results and do not require approval to appear. The scan leaves saved inventory and device status intact, apart from the last-reply timestamp.

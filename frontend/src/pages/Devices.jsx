@@ -70,6 +70,15 @@ export default function Devices() {
     }
   }
 
+  function updateLastSeen(results) {
+    const verified = new Map(results
+      .filter(({ result, device }) => result === "reply" && device)
+      .map(({ device }) => [device.id, device.lastSeenAt]));
+    setDevices((current) => current?.map((device) =>
+      verified.has(device.id) ? { ...device, lastSeenAt: verified.get(device.id) } : device,
+    ) ?? null);
+  }
+
   return (
     <main className="devices-page">
       <h1>{text.nav.devices}</h1>
@@ -137,7 +146,7 @@ export default function Devices() {
       {!devices && (loadError
         ? <p role="alert">{text.devices.loadFailed}</p>
         : <p role="status">{text.devices.loading}</p>)}
-      <NetworkDiscovery />
+      <NetworkDiscovery onScanComplete={updateLastSeen} />
     </main>
   );
 }
