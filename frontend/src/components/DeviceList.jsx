@@ -19,6 +19,9 @@ export default function DeviceList({ devices }) {
           </tr>
         </thead>
         <tbody>
+          {devices.length === 0 && (
+            <tr><td colSpan={5}>{text.devices.empty}</td></tr>
+          )}
           {devices.map((device) => (
             <tr key={device.id}>
               <th scope="row">{device.name}</th>

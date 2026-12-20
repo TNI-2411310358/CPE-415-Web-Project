@@ -2,68 +2,72 @@ import { useLocale } from "../locales/LocaleProvider.jsx";
 import SummaryCard from "../components/SummaryCard.jsx";
 import DeviceList from "../components/DeviceList.jsx";
 import NetworkDiscovery from "../components/NetworkDiscovery.jsx";
-import { useRef, useState } from "react";
-
-const initialDevices = [
-  {
-    id: 1,
-    name: "Router-Main",
-    type: "Router",
-    ipAddress: "192.168.1.1",
-    status: "Online",
-    location: "Network Core",
-  },
-  {
-    id: 2,
-    name: "Switch-05",
-    type: "Switch",
-    ipAddress: "192.168.1.50",
-    status: "Warning",
-    location: "Floor 3",
-  },
-  {
-    id: 3,
-    name: "AP-Guest",
-    type: "Access Point",
-    ipAddress: "192.168.2.100",
-    status: "Offline",
-    location: "Lobby",
-  },
-];
+import { useEffect, useRef, useState } from "react";
 
 const summaryCards = [
-  { title: "total", value: 248 },
-  { title: "online", value: 235, status: "online" },
-  { title: "warning", value: 8, status: "warning" },
-  { title: "offline", value: 5, status: "offline" },
+  { title: "total" },
+  { title: "unknown", status: "Unknown" },
+  { title: "online", status: "Online" },
+  { title: "warning", status: "Warning" },
+  { title: "offline", status: "Offline" },
 ];
+
+async function deviceRequest(options = {}) {
+  const token = sessionStorage.getItem("nimsSessionToken");
+  const response = await fetch("/api/devices", {
+    ...options,
+    headers: { ...options.headers, Authorization: `Bearer ${token ?? ""}` },
+  });
+  if (response.status === 401) {
+    sessionStorage.removeItem("nimsSessionToken");
+    window.location.replace("/");
+    throw new Error("signIn");
+  }
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.code ?? "requestFailed");
+  return data;
+}
 
 export default function Devices() {
   const { text } = useLocale();
   const addDeviceDialog = useRef(null);
-  // TODO: Load the device list from the API when the page opens.
-  // Express should return only the devices owned by the signed-in user.
-  const [devices, setDevices] = useState(initialDevices);
+  const [devices, setDevices] = useState(null);
+  const [loadError, setLoadError] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
-  function handleAddDevice(event) {
+  useEffect(() => {
+    const controller = new AbortController();
+    deviceRequest({ signal: controller.signal })
+      .then(setDevices)
+      .catch(() => {
+        if (!controller.signal.aborted) setLoadError(true);
+      });
+    return () => controller.abort();
+  }, []);
+
+  async function handleAddDevice(event) {
     event.preventDefault();
     const form = event.currentTarget;
     const fields = new FormData(form);
+    setSaving(true);
+    setSaveError("");
 
-    const device = {
-      id: crypto.randomUUID(),
-      name: fields.get("name").trim(),
-      type: fields.get("type"),
-      ipAddress: fields.get("ipAddress").trim(),
-      status: "Unknown",
-      location: fields.get("location").trim(),
-    };
-
-    // TODO: Save through the API and add the server's saved device to the list.
-    // Express should use the authenticated session to assign the device owner.
-    setDevices((current) => [...current, device]);
-    form.reset();
-    addDeviceDialog.current.close();
+    try {
+      const device = await deviceRequest({
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(fields)),
+      });
+      setDevices((current) => [...current, device]);
+      form.reset();
+      addDeviceDialog.current.close();
+    } catch (error) {
+      const code = error.message;
+      setSaveError(code === "duplicateIp" || code === "invalidDevice" ? code : "saveFailed");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -71,27 +75,30 @@ export default function Devices() {
       <h1>{text.nav.devices}</h1>
       <h2>{text.devices.description}</h2>
       <section className="device-summary" aria-label={text.devices.counts}>
-        {summaryCards.map(({ title, value, status }) => (
+        {summaryCards.map(({ title, status }) => (
           <SummaryCard
             key={title}
             title={text.devices[title]}
-            value={value}
-            status={status}
+            value={devices ? (status ? devices.filter((device) => device.status === status).length : devices.length) : "—"}
+            status={status?.toLowerCase()}
           />
         ))}
       </section>
 
-      <button type="button" onClick={() => addDeviceDialog.current.showModal()}>
+      <button type="button" disabled={!devices} onClick={() => {
+        setSaveError("");
+        addDeviceDialog.current.showModal();
+      }}>
         {text.devices.add}
       </button>
 
-      <dialog ref={addDeviceDialog} aria-labelledby="add-device-title">
+      <dialog ref={addDeviceDialog} aria-labelledby="add-device-title" onCancel={(event) => { if (saving) event.preventDefault(); }}>
         <h2 id="add-device-title">{text.devices.add}</h2>
 
         <form onSubmit={handleAddDevice}>
           <p>
             <label>
-              {text.devices.name} <input name="name" required />
+              {text.devices.name} <input name="name" maxLength={100} required />
             </label>
           </p>
           <p>
@@ -109,23 +116,27 @@ export default function Devices() {
           </p>
           <p>
             <label>
-              {text.devices.managementIp} <input name="ipAddress" required />
+              {text.devices.managementIp} <input name="ipAddress" maxLength={45} required />
             </label>
           </p>
           <p>
             <label>
-              {text.devices.location} <input name="location" />
+              {text.devices.location} <input name="location" maxLength={150} />
             </label>
           </p>
 
-          <button type="button" onClick={() => addDeviceDialog.current.close()}>
+          <button type="button" disabled={saving} onClick={() => addDeviceDialog.current.close()}>
             {text.devices.cancel}
           </button>
-          <button type="submit">{text.devices.save}</button>
+          <button type="submit" disabled={saving}>{saving ? text.devices.saving : text.devices.save}</button>
+          {saveError && <p role="alert">{text.devices[saveError]}</p>}
         </form>
       </dialog>
 
-      <DeviceList devices={devices} />
+      {devices && <DeviceList devices={devices} />}
+      {!devices && (loadError
+        ? <p role="alert">{text.devices.loadFailed}</p>
+        : <p role="status">{text.devices.loading}</p>)}
       <NetworkDiscovery />
     </main>
   );

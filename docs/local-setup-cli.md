@@ -56,7 +56,23 @@ Run the import in Command Prompt.
 "C:\xampp\mysql\bin\mysql.exe" -u root -p nims_db < database\nims_db.sql
 ```
 
-The dump creates `users` and `user_sessions` and includes sample rows. Import it once into a fresh database. The repository currently uses this dump to initialize the schema. The `database/migrations/` directory is reserved for future migrations.
+The dump creates `users` and `user_sessions` and includes sample rows. Import it once into a fresh database. The repository currently uses this dump to initialize the schema. Apply the device inventory migration after importing the base schema. Existing databases only need the migration. Run this from the repository root using a database administrator.
+
+Ubuntu or WSL with a MariaDB system service
+
+```bash
+sudo mariadb nims_db < database/migrations/001_create_devices.sql
+```
+
+Windows with the MySQL client on PATH, from Command Prompt
+
+```bat
+mysql.exe -u root -p nims_db < database\migrations\001_create_devices.sql
+```
+
+For XAMPP, use the same command with `"C:\xampp\mysql\bin\mysql.exe"` in place of `mysql.exe`. The app user needs `SELECT` and `INSERT` on `devices`. The schema-level grant above already covers them.
+
+The Devices page saves each device to the signed-in user's inventory. The same user can save an IP address once. A newly saved device starts with the Unknown status.
 
 ## 4. Verify the connection and start Express
 
