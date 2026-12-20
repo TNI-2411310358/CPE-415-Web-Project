@@ -1,29 +1,25 @@
 import { useState } from "react";
-import en from "../locales/en.json";
-import th from "../locales/th.json";
+import LanguageSelect from "../components/LanguageSelect.jsx";
+import { useLocale } from "../locales/LocaleProvider.jsx";
 
-const translations = { en, th };
 const timeZones = { "": "browserTimeZone", "Asia/Bangkok": "bangkok", UTC: "utc" };
 const storageKeys = {
-  language: "nimsLanguage",
   timeZone: "nimsTimeZone",
   timeFormat: "nimsTimeFormat",
 };
 
 export default function Settings() {
   const [preferences, setPreferences] = useState(() => {
-    const language = localStorage.getItem(storageKeys.language);
     const timeZone = localStorage.getItem(storageKeys.timeZone);
     const timeFormat = localStorage.getItem(storageKeys.timeFormat);
 
     return {
-      language: Object.hasOwn(translations, language) ? language : "en",
       timeZone: Object.hasOwn(timeZones, timeZone) ? timeZone : "",
       timeFormat: timeFormat === "12" ? "12" : "24",
     };
   });
-  const { language, timeZone, timeFormat } = preferences;
-  const text = translations[language].settings;
+  const { timeZone, timeFormat } = preferences;
+  const { language, text: { settings: text } } = useLocale();
   const preview = new Intl.DateTimeFormat(language, {
     dateStyle: "medium",
     timeStyle: "short",
@@ -38,7 +34,7 @@ export default function Settings() {
   }
 
   return (
-    <main lang={language}>
+    <main>
       <h1>{text.title}</h1>
 
       <fieldset>
@@ -62,11 +58,7 @@ export default function Settings() {
 
       <fieldset>
         <legend>{text.localization}</legend>
-        <label htmlFor="settings-language">{text.language}</label>
-        <select id="settings-language" name="language" value={language} onChange={handlePreferenceChange}>
-          <option value="en" lang="en">English</option>
-          <option value="th" lang="th">ไทย</option>
-        </select>
+        <LanguageSelect id="settings-language" />
       </fieldset>
     </main>
   );

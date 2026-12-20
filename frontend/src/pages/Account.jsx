@@ -1,16 +1,18 @@
+import { useLocale } from "../locales/LocaleProvider.jsx";
 import { useEffect, useState } from "react";
 
 export default function Account() {
+  const { text } = useLocale();
   const [user, setUser] = useState(null);
-  const [message, setMessage] = useState("Loading profile…");
+  const [message, setMessage] = useState("loading");
   const [loggingOut, setLoggingOut] = useState(false);
-  const [logoutError, setLogoutError] = useState("");
+  const [logoutError, setLogoutError] = useState(false);
 
 
   async function handleLogout() {
     const token = sessionStorage.getItem("nimsSessionToken");
     setLoggingOut(true);
-    setLogoutError("");
+    setLogoutError(false);
 
     try {
       if (token) {
@@ -27,7 +29,7 @@ export default function Account() {
       sessionStorage.removeItem("nimsSessionToken");
       window.location.replace("/");
     } catch {
-      setLogoutError("Couldn’t log out. Try again.");
+      setLogoutError(true);
       setLoggingOut(false);
     }
   }
@@ -61,7 +63,7 @@ export default function Account() {
         setMessage("");
       } catch (error) {
         if (error.name !== "AbortError") {
-          setMessage("Could not load your profile.");
+          setMessage("profileError");
         }
       }
     }
@@ -73,39 +75,39 @@ export default function Account() {
   return (
     <main className="account-page">
       <header>
-        <h1>Account</h1>
-        <p>Review your profile and access level.</p>
+        <h1>{text.nav.account}</h1>
+        <p>{text.account.description}</p>
       </header>
 
       <section aria-labelledby="account-profile-title">
-        <h2 id="account-profile-title">Profile</h2>
-        <p role="status">{message}</p>
+        <h2 id="account-profile-title">{text.account.profile}</h2>
+        <p role="status">{text.account[message]}</p>
         <dl>
           <div>
-            <dt>Full name</dt>
+            <dt>{text.common.fullName}</dt>
             <dd>{user?.full_name ?? "—"}</dd>
           </div>
           <div>
-            <dt>Username</dt>
+            <dt>{text.common.username}</dt>
             <dd>{user?.username ?? "—"}</dd>
           </div>
           <div>
-            <dt>Email</dt>
+            <dt>{text.common.email}</dt>
             <dd>{user?.email ?? "—"}</dd>
           </div>
           <div>
-            <dt>Role</dt>
-            <dd>{user?.role ?? "—"}</dd>
+            <dt>{text.common.role}</dt>
+            <dd>{user?.role === "admin" ? text.common.admin : user?.role === "viewer" ? text.common.viewer : (user?.role ?? "—")}</dd>
           </div>
         </dl>
       </section>
 
       <section aria-labelledby="account-session-title">
-        <h2 id="account-session-title">Session</h2>
+        <h2 id="account-session-title">{text.account.session}</h2>
         <button type="button" disabled={loggingOut} onClick={handleLogout}>
-          {loggingOut ? "Logging out…" : "Log out"}
+          {loggingOut ? text.account.loggingOut : text.account.logout}
         </button>
-        {logoutError && <p role="alert">{logoutError}</p>}
+        {logoutError && <p role="alert">{text.account.logoutError}</p>}
       </section>
     </main>
   );

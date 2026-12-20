@@ -8,6 +8,7 @@ import Devices from './pages/Devices.jsx';
 import Topology from './pages/Topology.jsx';
 import Settings from './pages/Settings.jsx';
 import Account from './pages/Account.jsx';
+import { LocaleProvider } from './locales/LocaleProvider.jsx';
 import NavBar from './components/NavBar.jsx';
 
 const pages = {
@@ -26,4 +27,5 @@ const authPages = [Login, Register, RegisterThanks];
 const showNavBar = !authPages.includes(Page);
 
 createRoot(document.getElementById('root')).render(
-    createElement(Fragment, null, showNavBar ? createElement(NavBar) : null, createElement(Page)));
+    createElement(LocaleProvider, null,
+        createElement(Fragment, null, showNavBar ? createElement(NavBar) : null, createElement(Page))));
