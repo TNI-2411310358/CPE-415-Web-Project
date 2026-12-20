@@ -3,7 +3,7 @@ import DeviceSummary from "../components/DeviceSummary.jsx";
 import DeviceList from "../components/DeviceList.jsx";
 import NetworkDiscovery from "../components/NetworkDiscovery.jsx";
 import { useRef, useState } from "react";
-import { deviceRequest, useDeviceInventory } from "../services/deviceInventory.js";
+import { deviceRequest, mergeDeviceHealth, useDeviceInventory } from "../services/deviceInventory.js";
 
 export default function Devices() {
   const { text } = useLocale();
@@ -14,7 +14,10 @@ export default function Devices() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
 
-  function openDeviceForm(device) {
+  const [removing, setRemoving] = useState(null);
+  const [removeError, setRemoveError] = useState(false);
+
+  function openDeviceForm(device, discoveredIp) {
     const form = deviceForm.current;
     form.reset();
     if (device) {
@@ -22,6 +25,7 @@ export default function Devices() {
         form.elements.namedItem(name).value = device[name];
       }
     }
+    if (discoveredIp) form.elements.namedItem("ipAddress").value = discoveredIp;
     setEditingId(device?.id ?? null);
     setSaveError("");
     deviceDialog.current.showModal();
@@ -52,16 +56,24 @@ export default function Devices() {
     }
   }
 
-  function updateLastSeen(results) {
-    const verified = new Map(results
-      .filter(({ result, device }) => result === "reply" && device)
-      .map(({ device, ip }) => [device.id, { ip, status: device.status, lastSeenAt: device.lastSeenAt }]));
-    setDevices((current) => current?.map((device) => {
-      const reply = verified.get(device.id);
-      return reply?.ip === device.ipAddress && (!device.lastSeenAt || reply.lastSeenAt > device.lastSeenAt)
-        ? { ...device, status: reply.status, lastSeenAt: reply.lastSeenAt }
-        : device;
-    }) ?? null);
+  async function removeDevice(device) {
+    if (!window.confirm(`${text.devices.confirmRemove} ${device.name}`)) return;
+    setRemoving(device.id);
+    setRemoveError(false);
+    try {
+      await deviceRequest({ method: "DELETE" }, device.id);
+      setDevices((current) => current.filter(({ id }) => id !== device.id));
+    } catch {
+      setRemoveError(true);
+    } finally {
+      setRemoving(null);
+    }
+  }
+
+  function updateHealth(results) {
+    const checks = results.filter(({ device }) => device)
+      .map(({ device, ip }) => ({ ...device, ipAddress: ip }));
+    setDevices((current) => mergeDeviceHealth(current, checks));
   }
 
   return (
@@ -116,11 +128,12 @@ export default function Devices() {
         </form>
       </dialog>
 
-      {devices && <DeviceList devices={devices} onEdit={openDeviceForm} />}
+      {removeError && <p role="alert">{text.devices.removeFailed}</p>}
+      {devices && <DeviceList devices={devices} onEdit={openDeviceForm} onRemove={removeDevice} removing={removing} />}
       {!devices && (loadError
         ? <p role="alert">{text.devices.loadFailed}</p>
         : <p role="status">{text.devices.loading}</p>)}
-      <NetworkDiscovery onScanComplete={updateLastSeen} />
+      <NetworkDiscovery devices={devices} onScanComplete={updateHealth} onAddDiscovered={devices ? (ip) => openDeviceForm(null, ip) : null} />
     </main>
   );
 }

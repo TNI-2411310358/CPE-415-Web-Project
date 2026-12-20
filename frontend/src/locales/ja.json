@@ -98,13 +98,19 @@
     "edit": "編集",
     "editDevice": "デバイスを編集",
     "notFound": "デバイスが見つかりません。デバイス一覧を再読み込みしてください。",
-    "initialChecking": "保存済みデバイスをバックグラウンドで確認中…"
+    "initialChecking": "保存済みデバイスをバックグラウンドで確認中…",
+    "unreachable": "到達不可",
+    "lastChecked": "最終確認",
+    "checkInterval": "保存済みデバイスは5分ごとに確認されます。",
+    "remove": "削除",
+    "confirmRemove": "このデバイスを一覧から削除しますか？",
+    "removeFailed": "デバイスを削除できませんでした。再読み込みしてもう一度お試しください。"
   },
   "dashboard": {
     "description": "保存済みデバイスの状態を確認できます。",
     "attention": "要確認",
     "openList": "デバイス一覧を開く",
-    "noAttention": "警告またはオフラインの保存済みデバイスはありません。"
+    "noAttention": "警告または到達不可の保存済みデバイスはありません。"
   },
   "discovery": {
     "title": "ネットワーク探索",
@@ -125,6 +131,20 @@
     "reply": "応答あり",
     "no_reply": "応答なし",
     "check_error": "確認に失敗",
-    "endDevice": "エンドデバイス"
+    "endDevice": "エンドデバイス",
+    "addDiscovered": "デバイスに追加"
+  },
+  "monitoring": {
+    "title": "ネットワーク監視",
+    "interval": "確認間隔",
+    "minutes": "分",
+    "lastAutomatic": "自動確認の最終完了時刻",
+    "unavailable": "保存したネットワークを利用できません。接続済みのインターフェースを選択してください。",
+    "knownIp": "既知のデバイスの IP",
+    "test": "ping テスト",
+    "save": "ネットワークを保存",
+    "saved": "監視ネットワークを保存しました。",
+    "invalidNetwork": "接続済みネットワークを選ぶか、監視サブネット内のホスト IP を入力してください。",
+    "requestFailed": "監視リクエストを完了できませんでした。"
   }
 }

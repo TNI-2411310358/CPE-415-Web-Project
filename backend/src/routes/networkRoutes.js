@@ -1,9 +1,12 @@
 import { Router } from "express";
-import { scanSubnet } from "../../check-devices.mjs";
+import { checkAddresses, scanSubnet } from "../../check-devices.mjs";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { allowRoles } from "../middleware/roleMiddleware.js";
-import { listDevices, recordDeviceReplies } from "../repositories/deviceRepository.js";
+import { listDevices, recordDeviceChecks } from "../repositories/deviceRepository.js";
 import { privateInterfaces } from "../services/hostNetwork.js";
+
+import { readMonitoring, saveMonitoring } from "../repositories/monitoringRepository.js";
+import { CHECK_INTERVAL_MINUTES, canCheckAddress, monitoringNetworks } from "../services/monitoringNetwork.js";
 
 const router = Router();
 let scanning = false;
@@ -18,6 +21,29 @@ router.get("/host", (_req, res) => {
   res.json({ interfaces: privateInterfaces() });
 });
 
+router.get("/monitoring", async (_req, res) => {
+  const settings = await readMonitoring();
+  res.json({ ...settings, interfaces: privateInterfaces(), intervalMinutes: CHECK_INTERVAL_MINUTES });
+});
+
+router.put("/monitoring", async (req, res) => {
+  const network = privateInterfaces().find(({ canScan, name, address }) =>
+    canScan && name === req.body?.name && address === req.body?.address,
+  );
+  if (!network) return res.status(400).json({ code: "invalidNetwork" });
+  await saveMonitoring(network.name, network.address);
+  res.json(await readMonitoring());
+});
+
+router.post("/monitoring/test", async (req, res) => {
+  const ip = req.body?.ip;
+  if (!canCheckAddress(ip, await monitoringNetworks())) {
+    return res.status(400).json({ code: "invalidNetwork" });
+  }
+  const [result] = await checkAddresses([ip]);
+  res.json(result);
+});
+
 router.post("/scan", async (req, res) => {
   const network = privateInterfaces().find(({ address, canScan }) =>
     canScan && address === req.body?.address,
@@ -29,8 +55,8 @@ router.post("/scan", async (req, res) => {
   scanning = true;
   try {
     const scan = await scanSubnet(network.address);
-    const replies = scan.results.filter(({ result }) => result === "reply");
-    await recordDeviceReplies(req.user.id, replies);
+    const savedIps = new Set((await listDevices(req.user.id)).map(({ ipAddress }) => ipAddress));
+    await recordDeviceChecks(req.user.id, scan.results.filter(({ ip }) => savedIps.has(ip)));
 
     const devicesByIp = new Map((await listDevices(req.user.id)).map((device) => [device.ipAddress, device]));
     res.json({
@@ -41,7 +67,8 @@ router.post("/scan", async (req, res) => {
           ...result,
           device: device ? {
             id: device.id, name: device.name, type: device.type, status: device.status,
-            lastSeenAt: device.lastSeenAt,
+            lastSeenAt: device.lastSeenAt, lastCheckedAt: device.lastCheckedAt,
+            lastCheckResult: device.lastCheckResult,
           } : null,
         };
       }),

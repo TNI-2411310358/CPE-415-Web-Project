@@ -29,7 +29,7 @@ The React frontend uses JavaScript and JSX. Vite serves it locally and builds th
 ## Dashboard
 
 1. Dashboard shows the inventory count cards and a read-only list of every saved device, including online devices such as SW1.
-2. **Needs attention** lists only devices marked Warning or Offline. It shows the saved name and location and links to the Devices page.
+2. **Needs attention** lists only devices marked Warning or Unreachable. It shows the saved name and location and links to the Devices page.
 3. Opening Dashboard after adding, editing, or scanning devices loads the saved inventory again. [Dashboard.jsx](../../frontend/src/pages/Dashboard.jsx)
 
 ## Devices
@@ -39,12 +39,15 @@ The React frontend uses JavaScript and JSX. Vite serves it locally and builds th
 3. The dialog submits `POST /api/devices` for new devices or `PUT /api/devices/:id` for edits. While saving, submission is disabled. Validation and duplicate-IP errors appear inside the dialog.
 4. A successful save updates the visible list and counts. Changing the management IP clears the previous reply time and returns the device to Unknown. [Devices.jsx](../../frontend/src/pages/Devices.jsx)
 5. **Load server interfaces** calls `GET /api/network/host`. An administrator can select an eligible interface and run an on-demand scan through `POST /api/network/scan`.
-6. Results show each address, saved name and type when available, ping result, response time, and check time. An unsaved address that replies is shown as an **End device** in the results. [NetworkDiscovery.jsx](../../frontend/src/components/NetworkDiscovery.jsx)
-7. A successful reply updates the matched device's last-reply time and shows an Unknown device as Online. Existing reply history also appears as Online for devices still stored as Unknown. Online here reflects a recorded reply, and a missed ping leaves the previous successful observation in place. [Network discovery implementation](../network-discovery.md)
+6. Results show each address, saved name and type when available, ping result, response time, and check time. A responding unsaved address appears as an **End device**. **Add to Devices** opens the Add Device form with that IP filled in. [NetworkDiscovery.jsx](../../frontend/src/components/NetworkDiscovery.jsx)
+7. A reply makes a saved device Online. One or two misses show Warning, and three show Unreachable. Last checked displays the latest probe, while Last ping reply retains the most recent successful response. Check errors appear beside Last checked and preserve the previous health state. [Network discovery implementation](../network-discovery.md)
+
+8. **Remove** in the row menu prompts for confirmation, removes the device, and removes it from future monitoring.
 
 ## Topology, Settings, and Account
 
 1. Topology displays the translated page heading as a placeholder. [Topology.jsx](../../frontend/src/pages/Topology.jsx)
 2. Settings saves language, time zone, and 12- or 24-hour clock selections in the browser. The date and time section shows a preview. Scan results and last-ping times in Devices and Dashboard use that same clock format and time zone when displayed. [Settings.jsx](../../frontend/src/pages/Settings.jsx)
-3. Account fetches the signed-in user's name, username, email, and role from `GET /api/test/protected`. An absent or expired session returns to Login.
-4. **Log out** calls `POST /api/auth/logout`. Success or an expired session clears the local token and returns to Login. A network or server error presents a retry message. [Account.jsx](../../frontend/src/pages/Account.jsx)
+3. Administrators can select a subnet, test a known device IP, and view the five-minute check interval and last automatic check time under **Network Monitoring**. [NetworkMonitoring.jsx](../../frontend/src/components/NetworkMonitoring.jsx)
+4. Account fetches the signed-in user's name, username, email, and role from `GET /api/test/protected`. An absent or expired session returns to Login.
+5. **Log out** calls `POST /api/auth/logout`. Success or an expired session clears the local token and returns to Login. A network or server error presents a retry message. [Account.jsx](../../frontend/src/pages/Account.jsx)

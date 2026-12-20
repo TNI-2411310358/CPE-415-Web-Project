@@ -72,6 +72,12 @@ mysql.exe -u root -p nims_db < database\migrations\001_create_devices.sql
 
 For XAMPP, use the same command with `"C:\xampp\mysql\bin\mysql.exe"` in place of `mysql.exe`. Apply [002_add_device_last_seen.sql](../database/migrations/002_add_device_last_seen.sql) once after migration 001, using the same command with the new filename. The app user needs `SELECT`, `INSERT`, and `UPDATE` on `devices`. The schema-level grant above already covers them.
 
+Apply [003_add_device_health_and_monitoring.sql](../database/migrations/003_add_device_health_and_monitoring.sql) once after migration 002. Use the same command with that filename. The app user needs `DELETE` on `devices` and `SELECT`, `INSERT`, and `UPDATE` on `network_monitoring`. For the example `nims_app` account, the existing schema-level grant covers monitoring settings. Add the table-specific removal grant as a database administrator.
+
+```sql
+GRANT DELETE ON nims_db.devices TO 'nims_app'@'127.0.0.1';
+```
+
 The Devices page saves each device to the signed-in user's inventory. The same user can save an IP address once. A newly saved device starts with the Unknown status.
 
 ## 4. Verify the connection and start Express

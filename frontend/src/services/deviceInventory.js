@@ -16,6 +16,17 @@ export async function deviceRequest(options = {}, resource) {
   return data;
 }
 
+export function mergeDeviceHealth(current, checked) {
+  const byId = new Map(checked.map((device) => [device.id, device]));
+  return current?.map((device) => {
+    const updated = byId.get(device.id);
+    if (updated?.ipAddress !== device.ipAddress || !updated.lastCheckedAt ||
+        (device.lastCheckedAt && updated.lastCheckedAt <= device.lastCheckedAt)) return device;
+    const { status, lastSeenAt, lastCheckedAt, lastCheckResult } = updated;
+    return { ...device, status, lastSeenAt, lastCheckedAt, lastCheckResult };
+  }) ?? null;
+}
+
 export function useDeviceInventory() {
   const [devices, setDevices] = useState(null);
   const [loadError, setLoadError] = useState(false);
@@ -37,14 +48,7 @@ export function useDeviceInventory() {
 
       try {
         const checked = await deviceRequest({ method: "POST", signal: controller.signal }, "initial-check");
-        const byId = new Map(checked.map((device) => [device.id, device]));
-        setDevices((current) => current.map((device) => {
-          const updated = byId.get(device.id);
-          return updated?.ipAddress === device.ipAddress &&
-            updated.lastSeenAt && (!device.lastSeenAt || updated.lastSeenAt > device.lastSeenAt)
-            ? { ...device, status: updated.status, lastSeenAt: updated.lastSeenAt }
-            : device;
-        }));
+        setDevices((current) => mergeDeviceHealth(current, checked));
       } catch (error) {
         if (!controller.signal.aborted) console.error("Initial device check failed:", error);
       } finally {

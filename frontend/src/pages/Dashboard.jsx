@@ -6,7 +6,7 @@ import { useDeviceInventory } from "../services/deviceInventory.js";
 export default function Dashboard() {
   const { text } = useLocale();
   const { devices, loadError, initialChecking } = useDeviceInventory();
-  const needsAttention = devices?.filter(({ status }) => status === "Warning" || status === "Offline");
+  const needsAttention = devices?.filter(({ status }) => ["Warning", "Offline", "Unreachable"].includes(status));
 
   return (
     <main className="dashboard-page">
