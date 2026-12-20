@@ -132,7 +132,8 @@
     "no_reply": "No reply",
     "check_error": "Check failed",
     "endDevice": "End device",
-    "addDiscovered": "Add to Devices"
+    "addDiscovered": "Add to Devices",
+    "noReplies": "No IP addresses replied to this scan."
   },
   "monitoring": {
     "title": "Network Monitoring",

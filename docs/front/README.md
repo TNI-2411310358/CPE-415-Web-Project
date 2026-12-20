@@ -39,7 +39,7 @@ The React frontend uses JavaScript and JSX. Vite serves it locally and builds th
 3. The dialog submits `POST /api/devices` for new devices or `PUT /api/devices/:id` for edits. While saving, submission is disabled. Validation and duplicate-IP errors appear inside the dialog.
 4. A successful save updates the visible list and counts. Changing the management IP clears the previous reply time and returns the device to Unknown. [Devices.jsx](../../frontend/src/pages/Devices.jsx)
 5. **Load server interfaces** calls `GET /api/network/host`. An administrator can select an eligible interface and run an on-demand scan through `POST /api/network/scan`.
-6. Results show each address, saved name and type when available, ping result, response time, and check time. A responding unsaved address appears as an **End device**. **Add to Devices** opens the Add Device form with that IP filled in. [NetworkDiscovery.jsx](../../frontend/src/components/NetworkDiscovery.jsx)
+6. Results show responding addresses in ascending order, with any saved name and type, response time, and check time. A responding unsaved address appears as an **End device**. **Add to Devices** opens the Add Device form with that IP filled in. [NetworkDiscovery.jsx](../../frontend/src/components/NetworkDiscovery.jsx)
 7. A reply makes a saved device Online. One or two misses show Warning, and three show Unreachable. Last checked displays the latest probe, while Last ping reply retains the most recent successful response. Check errors appear beside Last checked and preserve the previous health state. [Network discovery implementation](../network-discovery.md)
 
 8. **Remove** in the row menu prompts for confirmation, removes the device, and removes it from future monitoring.

@@ -132,7 +132,8 @@
     "no_reply": "応答なし",
     "check_error": "確認に失敗",
     "endDevice": "エンドデバイス",
-    "addDiscovered": "デバイスに追加"
+    "addDiscovered": "デバイスに追加",
+    "noReplies": "このスキャンに応答した IP アドレスはありません。"
   },
   "monitoring": {
     "title": "ネットワーク監視",
