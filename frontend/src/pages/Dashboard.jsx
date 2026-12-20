@@ -1,36 +1,38 @@
+import { useLocale } from "../locales/LocaleProvider.jsx";
 import SummaryCard from '../components/SummaryCard.jsx';
 
 export default function Dashboard() {
+  const { text } = useLocale();
   return (
     <main className="dashboard-page">
       <header>
-        <h1>Dashboard</h1>
-        <p>Review network health and prioritize devices that need attention. Sample data.</p>
+        <h1>{text.nav.dashboard}</h1>
+        <p>{text.dashboard.description}</p>
       </header>
 
-      <section aria-label="Device counts">
-        <SummaryCard title="Total Devices" value={248} description="Registered inventory" />
-        <SummaryCard title="Online" value={235} status="online" description="Reachable" />
-        <SummaryCard title="Warning" value={8} status="warning" description="Degraded" />
-        <SummaryCard title="Offline" value={5} status="offline" description="Unreachable" />
+      <section aria-label={text.devices.counts}>
+        <SummaryCard title={text.devices.total} value={248} description={text.dashboard.inventory} />
+        <SummaryCard title={text.devices.online} value={235} status="online" description={text.dashboard.reachable} />
+        <SummaryCard title={text.devices.warning} value={8} status="warning" description={text.dashboard.degraded} />
+        <SummaryCard title={text.devices.offline} value={5} status="offline" description={text.dashboard.unreachable} />
       </section>
 
       <section aria-labelledby="needs-attention-title">
         <header>
-          <h2 id="needs-attention-title">Needs attention</h2>
-          <a href="/devices">Open device list</a>
+          <h2 id="needs-attention-title">{text.dashboard.attention}</h2>
+          <a href="/devices">{text.dashboard.openList}</a>
         </header>
 
         <ul>
           <li>
             <strong>Switch-05</strong>{' '}
             <span>Floor 3</span>{' '}
-            <span data-status="warning">Warning</span>
+            <span data-status="warning">{text.devices.warning}</span>
           </li>
           <li>
             <strong>AP-Guest</strong>{' '}
             <span>Lobby</span>{' '}
-            <span data-status="offline">Offline</span>
+            <span data-status="offline">{text.devices.offline}</span>
           </li>
         </ul>
       </section>

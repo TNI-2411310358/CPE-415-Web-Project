@@ -1,25 +1,30 @@
+import { useLocale } from "../locales/LocaleProvider.jsx";
+
+const statusLabels = { Online: "online", Warning: "warning", Offline: "offline", Unknown: "unknown" };
+
 export default function DeviceList({ devices }) {
+  const { text } = useLocale();
   return (
     <section>
-      <h2>Device List</h2>
-      <p>Overview of all registered network devices</p>
+      <h2>{text.devices.list}</h2>
+      <p>{text.devices.overview}</p>
       <table>
         <thead>
           <tr>
-            <th scope="col">Device</th>
-            <th scope="col">Type</th>
-            <th scope="col">IP Address</th>
-            <th scope="col">Status</th>
-            <th scope="col">Location</th>
+            <th scope="col">{text.devices.device}</th>
+            <th scope="col">{text.devices.type}</th>
+            <th scope="col">{text.devices.ip}</th>
+            <th scope="col">{text.devices.status}</th>
+            <th scope="col">{text.devices.location}</th>
           </tr>
         </thead>
         <tbody>
           {devices.map((device) => (
             <tr key={device.id}>
               <th scope="row">{device.name}</th>
-              <td>{device.type}</td>
+              <td>{device.type === "Other" ? text.devices.other : device.type}</td>
               <td>{device.ipAddress}</td>
-              <td>{device.status}</td>
+              <td>{Object.hasOwn(statusLabels, device.status) ? text.devices[statusLabels[device.status]] : device.status}</td>
               <td>{device.location}</td>
             </tr>
           ))}

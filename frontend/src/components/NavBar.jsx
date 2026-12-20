@@ -1,6 +1,10 @@
+import { useLocale } from "../locales/LocaleProvider.jsx";
+import LanguageSelect from "./LanguageSelect.jsx";
+
 export default function NavBar() {
+  const { text } = useLocale();
   return (
-    <nav aria-label="Main navigation" style={{ position: "sticky", top: 0 }}>
+    <nav aria-label={text.nav.label} style={{ position: "sticky", top: 0 }}>
       <a
         href={window.location.href}
         onClick={(event) => {
@@ -10,11 +14,12 @@ export default function NavBar() {
       >
         NIMS
       </a>{" "}
-      <a href="/dashboard">Dashboard</a>{" "}
-      <a href="/devices">Devices</a>{" "}
-      <a href="/topology">Topology</a>{" "}
-      <a href="/settings">Settings</a>{" "}
-      <a className="nav-account-card" href="/account">Account</a>
+      <a href="/dashboard">{text.nav.dashboard}</a>{" "}
+      <a href="/devices">{text.nav.devices}</a>{" "}
+      <a href="/topology">{text.nav.topology}</a>{" "}
+      <a href="/settings">{text.nav.settings}</a>{" "}
+      <a className="nav-account-card" href="/account">{text.nav.account}</a>{" "}
+      <LanguageSelect id="nav-language" />
     </nav>
   );
 }

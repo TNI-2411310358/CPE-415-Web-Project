@@ -1,6 +1,8 @@
+import { useLocale } from "../locales/LocaleProvider.jsx";
 import { useState } from 'react';
 
 export default function Login() {
+  const { text } = useLocale();
   const [message, setMessage] = useState('');
 
   async function handleSubmit(event) {
@@ -23,20 +25,21 @@ export default function Login() {
           window.location.replace('/devices');
           return;
       }
-      setMessage(data.message);
+      const errors = { 400: text.auth.requiredLogin, 401: text.auth.invalidLogin };
+      setMessage(errors[response.status] ?? (response.status >= 500 ? text.common.serverError : text.auth.loginError));
     } catch {
-      setMessage('Could not get a response from the login server.');
+      setMessage(text.auth.loginNetwork);
     }
   }
 
   return (
     <>
-      <h1>Login</h1>
+      <h1>{text.auth.login}</h1>
       <form onSubmit={handleSubmit}>
-        <label htmlFor="username">Username</label>
+        <label htmlFor="username">{text.common.username}</label>
         <input id="username" name="username" type="text" autoComplete="username" required />
         <br />
-        <label htmlFor="password">Password</label>
+        <label htmlFor="password">{text.common.password}</label>
         <input
           id="password"
           name="password"
@@ -46,9 +49,9 @@ export default function Login() {
         />
         <br />
         <p>
-          New here? <a href="/register">Create an account</a>
+          {text.auth.newHere}{" "}<a href="/register">{text.auth.createLink}</a>
         </p>
-        <button type="submit">Log in</button>
+        <button type="submit">{text.auth.logIn}</button>
         <p role="status">{message}</p>
       </form>
     </>

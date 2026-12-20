@@ -1,4 +1,6 @@
+import { useLocale } from "../locales/LocaleProvider.jsx";
 export default function Register() {
+  const { text } = useLocale();
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -6,7 +8,7 @@ export default function Register() {
     const password = fields.get("password");
 
     if (password !== fields.get("confirmPassword")) {
-      alert("Passwords do not match.");
+      alert(text.auth.mismatch);
       return;
     }
 
@@ -33,7 +35,13 @@ try {
   const result = await response.json();
 
   if (!response.ok) {
-    alert(result.message);
+    const errors = {
+      "กรุณากรอกข้อมูลให้ครบ": text.auth.requiredRegistration,
+      "Password ต้องมีอย่างน้อย 8 ตัวอักษร": text.auth.shortPassword,
+      "Username นี้ถูกใช้งานแล้ว": text.auth.duplicateUsername,
+      "Email นี้ถูกใช้งานแล้ว": text.auth.duplicateEmail,
+    };
+    alert(errors[result.message] ?? (response.status >= 500 ? text.common.serverError : text.auth.registerError));
     return;
   }
 
@@ -42,17 +50,17 @@ try {
 
 } catch (error) {
   console.error("Register Error:", error);
-  alert("Cannot connect to server.");
+  alert(text.auth.network);
 }
   }
   return (
     <>
       <form onSubmit={handleSubmit}>
-        <h1>Create your Account Here</h1>
-        <label htmlFor="username">Username</label>
+        <h1>{text.auth.createTitle}</h1>
+        <label htmlFor="username">{text.common.username}</label>
         <input id="username" name="username" type="text" required />
         <br />
-        <label htmlFor="password">Password</label>
+        <label htmlFor="password">{text.common.password}</label>
         <input
           id="password"
           name="password"
@@ -61,7 +69,7 @@ try {
           required
         />
         <br />
-        <label htmlFor="confirmPassword">Confirm password</label>
+        <label htmlFor="confirmPassword">{text.auth.confirmPassword}</label>
         <input
           id="confirmPassword"
           name="confirmPassword"
@@ -70,7 +78,7 @@ try {
           required
         />
         <br />
-        <label htmlFor="email">Email</label>
+        <label htmlFor="email">{text.common.email}</label>
         <input
           id="email"
           name="email"
@@ -79,7 +87,7 @@ try {
           required
         />
         <br />
-        <label htmlFor="fullName">Full name</label>
+        <label htmlFor="fullName">{text.common.fullName}</label>
         <input
           id="fullName"
           name="full_name"
@@ -88,13 +96,13 @@ try {
           required
         />
         <br />
-        <label htmlFor="role">Role</label>
+        <label htmlFor="role">{text.common.role}</label>
         <select id="role" name="role" defaultValue="viewer">
-          <option value="viewer">Viewer</option>
-          <option value="admin">Administrator</option>
+          <option value="viewer">{text.common.viewer}</option>
+          <option value="admin">{text.common.admin}</option>
         </select>{" "}
         <br />
-        <button type="submit">Create account</button>
+        <button type="submit">{text.auth.create}</button>
       </form>
     </>
   );
