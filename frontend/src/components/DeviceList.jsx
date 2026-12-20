@@ -3,7 +3,7 @@ import { useLocale } from "../locales/LocaleProvider.jsx";
 const statusLabels = { Online: "online", Warning: "warning", Offline: "offline", Unknown: "unknown" };
 
 export default function DeviceList({ devices }) {
-  const { text } = useLocale();
+  const { language, text } = useLocale();
   return (
     <section>
       <h2>{text.devices.list}</h2>
@@ -16,11 +16,12 @@ export default function DeviceList({ devices }) {
             <th scope="col">{text.devices.ip}</th>
             <th scope="col">{text.devices.status}</th>
             <th scope="col">{text.devices.location}</th>
+            <th scope="col">{text.devices.lastReply}</th>
           </tr>
         </thead>
         <tbody>
           {devices.length === 0 && (
-            <tr><td colSpan={5}>{text.devices.empty}</td></tr>
+            <tr><td colSpan={6}>{text.devices.empty}</td></tr>
           )}
           {devices.map((device) => (
             <tr key={device.id}>
@@ -29,6 +30,7 @@ export default function DeviceList({ devices }) {
               <td>{device.ipAddress}</td>
               <td>{Object.hasOwn(statusLabels, device.status) ? text.devices[statusLabels[device.status]] : device.status}</td>
               <td>{device.location}</td>
+              <td>{device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleString(language) : "—"}</td>
             </tr>
           ))}
         </tbody>

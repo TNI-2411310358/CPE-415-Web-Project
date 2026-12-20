@@ -70,7 +70,7 @@ Windows with the MySQL client on PATH, from Command Prompt
 mysql.exe -u root -p nims_db < database\migrations\001_create_devices.sql
 ```
 
-For XAMPP, use the same command with `"C:\xampp\mysql\bin\mysql.exe"` in place of `mysql.exe`. The app user needs `SELECT` and `INSERT` on `devices`. The schema-level grant above already covers them.
+For XAMPP, use the same command with `"C:\xampp\mysql\bin\mysql.exe"` in place of `mysql.exe`. Apply [002_add_device_last_seen.sql](../database/migrations/002_add_device_last_seen.sql) once after migration 001, using the same command with the new filename. The app user needs `SELECT`, `INSERT`, and `UPDATE` on `devices`. The schema-level grant above already covers them.
 
 The Devices page saves each device to the signed-in user's inventory. The same user can save an IP address once. A newly saved device starts with the Unknown status.
 

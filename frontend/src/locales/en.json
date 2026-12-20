@@ -92,7 +92,8 @@
     "saveFailed": "Could not save the device. Try again.",
     "duplicateIp": "You already saved a device with this IP address.",
     "invalidDevice": "Check the device name, type, IP address, and location.",
-    "empty": "No devices saved yet."
+    "empty": "No devices saved yet.",
+    "lastReply": "Last ping reply"
   },
   "dashboard": {
     "description": "Review network health and prioritize devices that need attention. Sample data.",
@@ -121,6 +122,7 @@
     "checked": "Last checked",
     "reply": "Replied",
     "no_reply": "No reply",
-    "check_error": "Check failed"
+    "check_error": "Check failed",
+    "endDevice": "End device"
   }
 }
