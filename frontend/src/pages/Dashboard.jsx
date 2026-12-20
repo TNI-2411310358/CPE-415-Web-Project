@@ -1,8 +1,13 @@
 import { useLocale } from "../locales/LocaleProvider.jsx";
-import SummaryCard from '../components/SummaryCard.jsx';
+import DeviceSummary from "../components/DeviceSummary.jsx";
+import DeviceList from "../components/DeviceList.jsx";
+import { useDeviceInventory } from "../services/deviceInventory.js";
 
 export default function Dashboard() {
   const { text } = useLocale();
+  const { devices, loadError, initialChecking } = useDeviceInventory();
+  const needsAttention = devices?.filter(({ status }) => status === "Warning" || status === "Offline");
+
   return (
     <main className="dashboard-page">
       <header>
@@ -10,12 +15,9 @@ export default function Dashboard() {
         <p>{text.dashboard.description}</p>
       </header>
 
-      <section aria-label={text.devices.counts}>
-        <SummaryCard title={text.devices.total} value={248} description={text.dashboard.inventory} />
-        <SummaryCard title={text.devices.online} value={235} status="online" description={text.dashboard.reachable} />
-        <SummaryCard title={text.devices.warning} value={8} status="warning" description={text.dashboard.degraded} />
-        <SummaryCard title={text.devices.offline} value={5} status="offline" description={text.dashboard.unreachable} />
-      </section>
+      <DeviceSummary devices={devices} />
+      {initialChecking && <p role="status">{text.devices.initialChecking}</p>}
+      {devices && <DeviceList devices={devices} />}
 
       <section aria-labelledby="needs-attention-title">
         <header>
@@ -23,18 +25,21 @@ export default function Dashboard() {
           <a href="/devices">{text.dashboard.openList}</a>
         </header>
 
-        <ul>
-          <li>
-            <strong>Switch-05</strong>{' '}
-            <span>Floor 3</span>{' '}
-            <span data-status="warning">{text.devices.warning}</span>
-          </li>
-          <li>
-            <strong>AP-Guest</strong>{' '}
-            <span>Lobby</span>{' '}
-            <span data-status="offline">{text.devices.offline}</span>
-          </li>
-        </ul>
+        {!devices && (loadError
+          ? <p role="alert">{text.devices.loadFailed}</p>
+          : <p role="status">{text.devices.loading}</p>)}
+        {needsAttention?.length === 0 && <p>{text.dashboard.noAttention}</p>}
+        {needsAttention?.length > 0 && (
+          <ul>
+            {needsAttention.map(({ id, name, location, status }) => (
+              <li key={id}>
+                <strong>{name}</strong>{" "}
+                {location && <span>{location} </span>}
+                <span data-status={status.toLowerCase()}>{text.devices[status.toLowerCase()]}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </main>
   );

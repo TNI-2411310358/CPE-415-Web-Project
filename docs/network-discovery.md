@@ -25,3 +25,10 @@ This first step runs discovery on demand. Saved device enrollment, scheduled hea
 2. A scan matches each address against the scanning administrator's own saved inventory. Saved devices appear by name and type. A reply from an address outside that inventory appears as **End device** in the results.
 3. A reply from a saved address updates **Last ping reply** in the inventory. Misses and probe errors preserve the previous timestamp. A ping confirms reachability at that address at the time of the check.
 4. End devices remain in the scan results and do not require approval to appear. The scan leaves saved inventory and device status intact, apart from the last-reply timestamp.
+
+## Initial check after signing in
+
+1. The first Dashboard or Devices visit after a successful login starts a background check while the saved inventory is visible.
+2. The authenticated endpoint uses the current user's saved IPs. On Linux or WSL it checks eligible IPv4 hosts on directly connected private `/24` networks. It skips unsaved addresses and the subnet's network and broadcast addresses.
+3. The server coalesces overlapping initial checks for the same account. Replies update the same last-reply data used by manually run discovery. Initial checks do not create or replace the manual scan report.
+4. The clock format and time zone from Settings apply to both last-reply times and manual scan timestamps. The stored timestamps still represent the same instants.

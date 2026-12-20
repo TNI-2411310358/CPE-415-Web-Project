@@ -93,16 +93,18 @@
     "duplicateIp": "この IP アドレスのデバイスは登録済みです。",
     "invalidDevice": "デバイス名、種類、IP アドレス、場所を確認してください。",
     "empty": "保存済みのデバイスはありません。",
-    "lastReply": "最終 ping 応答"
+    "lastReply": "最終 ping 応答",
+    "actions": "操作",
+    "edit": "編集",
+    "editDevice": "デバイスを編集",
+    "notFound": "デバイスが見つかりません。デバイス一覧を再読み込みしてください。",
+    "initialChecking": "保存済みデバイスをバックグラウンドで確認中…"
   },
   "dashboard": {
-    "description": "ネットワークの状態と対応が必要な機器を確認できます。サンプルデータです。",
-    "inventory": "登録済み機器",
-    "reachable": "接続可能",
-    "degraded": "性能低下",
-    "unreachable": "接続不可",
+    "description": "保存済みデバイスの状態を確認できます。",
     "attention": "要確認",
-    "openList": "デバイス一覧を開く"
+    "openList": "デバイス一覧を開く",
+    "noAttention": "警告またはオフラインの保存済みデバイスはありません。"
   },
   "discovery": {
     "title": "ネットワーク探索",

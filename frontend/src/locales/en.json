@@ -93,16 +93,18 @@
     "duplicateIp": "You already saved a device with this IP address.",
     "invalidDevice": "Check the device name, type, IP address, and location.",
     "empty": "No devices saved yet.",
-    "lastReply": "Last ping reply"
+    "lastReply": "Last ping reply",
+    "actions": "Actions",
+    "edit": "Edit",
+    "editDevice": "Edit device",
+    "notFound": "This device could not be found. Reload the device list.",
+    "initialChecking": "Checking saved devices in the background…"
   },
   "dashboard": {
-    "description": "Review network health and prioritize devices that need attention. Sample data.",
-    "inventory": "Registered inventory",
-    "reachable": "Reachable",
-    "degraded": "Degraded",
-    "unreachable": "Unreachable",
+    "description": "Review the status of your saved devices.",
     "attention": "Needs attention",
-    "openList": "Open device list"
+    "openList": "Open device list",
+    "noAttention": "No saved devices are marked Warning or Offline."
   },
   "discovery": {
     "title": "Network discovery",

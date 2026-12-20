@@ -22,6 +22,7 @@ export default function Login() {
       const data = await response.json();
       if (response.ok && data.success){
         sessionStorage.setItem('nimsSessionToken', data.data.token);
+        sessionStorage.setItem('nimsInitialCheck', 'pending');
           window.location.replace('/devices');
           return;
       }

@@ -2,35 +2,18 @@ import { useState } from "react";
 import LanguageSelect from "../components/LanguageSelect.jsx";
 import { useLocale } from "../locales/LocaleProvider.jsx";
 
-const timeZones = { "": "browserTimeZone", "Asia/Bangkok": "bangkok", UTC: "utc" };
-const storageKeys = {
-  timeZone: "nimsTimeZone",
-  timeFormat: "nimsTimeFormat",
-};
+import { clockStorageKeys, createDateTimeFormatter, readClockPreferences, timeZones } from "../services/dateTime.js";
 
 export default function Settings() {
-  const [preferences, setPreferences] = useState(() => {
-    const timeZone = localStorage.getItem(storageKeys.timeZone);
-    const timeFormat = localStorage.getItem(storageKeys.timeFormat);
-
-    return {
-      timeZone: Object.hasOwn(timeZones, timeZone) ? timeZone : "",
-      timeFormat: timeFormat === "12" ? "12" : "24",
-    };
-  });
+  const [preferences, setPreferences] = useState(readClockPreferences);
   const { timeZone, timeFormat } = preferences;
   const { language, text: { settings: text } } = useLocale();
-  const preview = new Intl.DateTimeFormat(language, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: timeZone || undefined,
-    hourCycle: timeFormat === "12" ? "h12" : "h23",
-  }).format(new Date());
+  const preview = createDateTimeFormatter(language, preferences).format(new Date());
 
   function handlePreferenceChange(event) {
     const { name, value } = event.currentTarget;
     setPreferences((current) => ({ ...current, [name]: value }));
-    localStorage.setItem(storageKeys[name], value);
+    localStorage.setItem(clockStorageKeys[name], value);
   }
 
   return (
