@@ -1,9 +1,11 @@
+import { createDateTimeFormatter } from "../services/dateTime.js";
 import { useLocale } from "../locales/LocaleProvider.jsx";
 
 const statusLabels = { Online: "online", Warning: "warning", Offline: "offline", Unknown: "unknown" };
 
-export default function DeviceList({ devices }) {
+export default function DeviceList({ devices, onEdit }) {
   const { language, text } = useLocale();
+  const clock = createDateTimeFormatter(language);
   return (
     <section>
       <h2>{text.devices.list}</h2>
@@ -17,11 +19,12 @@ export default function DeviceList({ devices }) {
             <th scope="col">{text.devices.status}</th>
             <th scope="col">{text.devices.location}</th>
             <th scope="col">{text.devices.lastReply}</th>
+            {onEdit && <th scope="col" aria-label={text.devices.actions} />}
           </tr>
         </thead>
         <tbody>
           {devices.length === 0 && (
-            <tr><td colSpan={6}>{text.devices.empty}</td></tr>
+            <tr><td colSpan={onEdit ? 7 : 6}>{text.devices.empty}</td></tr>
           )}
           {devices.map((device) => (
             <tr key={device.id}>
@@ -30,7 +33,20 @@ export default function DeviceList({ devices }) {
               <td>{device.ipAddress}</td>
               <td>{Object.hasOwn(statusLabels, device.status) ? text.devices[statusLabels[device.status]] : device.status}</td>
               <td>{device.location}</td>
-              <td>{device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleString(language) : "—"}</td>
+              <td>{device.lastSeenAt ? clock.format(new Date(device.lastSeenAt)) : "—"}</td>
+              {onEdit && <td>
+                <details>
+                  <summary aria-label={`${text.devices.actions} · ${device.name}`} style={{ listStyle: "none", cursor: "pointer" }}>
+                    <span aria-hidden="true">⋯</span>
+                  </summary>
+                  <button type="button" onClick={(event) => {
+                    const menu = event.currentTarget.closest("details");
+                    menu.open = false;
+                    menu.querySelector("summary").focus();
+                    onEdit(device);
+                  }}>{text.devices.edit}</button>
+                </details>
+              </td>}
             </tr>
           ))}
         </tbody>

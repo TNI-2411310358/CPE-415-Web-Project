@@ -1,3 +1,4 @@
+import { createDateTimeFormatter } from "../services/dateTime.js";
 import { useState } from "react";
 import { useLocale } from "../locales/LocaleProvider.jsx";
 
@@ -18,6 +19,7 @@ async function networkRequest(path, options = {}) {
 
 export default function NetworkDiscovery({ onScanComplete }) {
   const { language, text } = useLocale();
+  const clock = createDateTimeFormatter(language);
   const labels = text.discovery;
   const [interfaces, setInterfaces] = useState(null);
   const [address, setAddress] = useState("");
@@ -111,7 +113,7 @@ export default function NetworkDiscovery({ onScanComplete }) {
                   : (host.result === "reply" ? labels.endDevice : "—")}</td>
                 <td>{labels[host.result]}</td>
                 <td>{host.responseMs === null ? "—" : `${host.responseMs} ms`}</td>
-                <td>{new Date(host.checkedAt).toLocaleString(language)}</td>
+                <td>{clock.format(new Date(host.checkedAt))}</td>
               </tr>
             ))}
           </tbody>

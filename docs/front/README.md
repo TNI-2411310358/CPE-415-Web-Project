@@ -1,72 +1,50 @@
-# NIMS frontend codebase
+# NIMS frontend walkthrough
 
-The frontend is a React app written in JavaScript and JSX. Vite serves it during development and builds the production files into `frontend/dist/`. For installation and startup commands, see the [local CLI setup guide](../local-setup-cli.md).
+The React frontend uses JavaScript and JSX. Vite serves it locally and builds the production assets into `frontend/dist/`. See the [local setup guide](../local-setup-cli.md) to start the app.
 
-## Entry point and routing
+## Entry point and navigation
 
-1. [`frontend/index.html`](../../frontend/index.html) provides the `#root` element and loads `src/main.js`.
-2. [`frontend/src/main.js`](../../frontend/src/main.js) reads the browser pathname, selects a component from the `pages` map, and mounts it with React’s `createRoot`. The root path and unrecognized paths render Login.
-3. The same entry point renders [`NavBar.jsx`](../../frontend/src/components/NavBar.jsx) above application pages. Login, Register, and Register Thanks hide the navbar.
+1. [index.html](../../frontend/index.html) provides `#root` and loads the React entry point.
+2. [main.js](../../frontend/src/main.js) selects a page from the URL path. The root and unknown paths open Login.
+3. The entry point wraps the selected page in the locale provider and shows the navigation on Dashboard, Devices, Topology, Settings, and Account. Login and the two registration screens use a layout without the navigation bar.
+4. [NavBar.jsx](../../frontend/src/components/NavBar.jsx) links to the five application pages. Clicking NIMS reloads the current page.
+5. [LocaleProvider.jsx](../../frontend/src/locales/LocaleProvider.jsx) reads the language from browser local storage, updates the page language, and supplies English, Thai, or Japanese labels. The [language selector](../../frontend/src/components/LanguageSelect.jsx) is available in navigation and Settings.
 
-## Pages
+## Login and registration
 
-| URL | Source | What it does |
-| --- | --- | --- |
-| `/` | [`Login.jsx`](../../frontend/src/pages/Login.jsx) | Reads the username and password, submits them to Express, and displays errors below the form. It saves the returned token in tab-scoped `sessionStorage` and opens Devices on success. |
-| `/register` | [`Register.jsx`](../../frontend/src/pages/Register.jsx) | Collects username, email, full name, and password. It compares the password fields and submits account details to Express. The role selector is UI-only and Express assigns Viewer to public registrations. |
-| `/register/thanks` | [`RegisterThanks.jsx`](../../frontend/src/pages/RegisterThanks.jsx) | Confirms successful registration and returns to Login after three seconds. The link lets the user return immediately. |
-| `/dashboard` | [`Dashboard.jsx`](../../frontend/src/pages/Dashboard.jsx) | Shows four sample device counts and a **Needs attention** list of two sample devices. **Open device list** leads to Devices. |
-| `/devices` | [`Devices.jsx`](../../frontend/src/pages/Devices.jsx) | Renders sample summary cards and a device table. The **Add Device** dialog adds a device to React state for the current page visit. |
-| `/topology` | [`Topology.jsx`](../../frontend/src/pages/Topology.jsx) | Heading-only placeholder for the network topology view. |
-| `/settings` | [`Settings.jsx`](../../frontend/src/pages/Settings.jsx) | Groups time zone and clock format with a live preview. The page can display English or Thai, and the browser remembers the selections. |
-| `/account` | [`Account.jsx`](../../frontend/src/pages/Account.jsx) | Loads the signed-in user’s full name, username, email, and role. The Session section handles logout and returns to Login. |
+1. Login sends the username and password to `POST /api/auth/login`.
+2. On success, it stores the token in tab-scoped `sessionStorage` and opens Devices. Login errors appear below the form. A successful sign-in also marks the first inventory visit for a background ping check. [Login.jsx](../../frontend/src/pages/Login.jsx)
+3. Registration collects username, password, password confirmation, email, and full name. It checks the password confirmation before submitting.
+4. The registration screen displays a role selector. The server creates public registrations with the Viewer role. The form sends the account fields to `POST /api/auth/register` and opens the thank-you screen on success. [Register.jsx](../../frontend/src/pages/Register.jsx)
+5. The thank-you screen returns to Login after three seconds and includes a link to return immediately. [RegisterThanks.jsx](../../frontend/src/pages/RegisterThanks.jsx)
 
-Each walkthrough follows the source line by line.
+## Shared inventory
 
-- [Login](login.md)
-- [Register](register.md)
-- [Registration thank-you](register-thanks.md)
-- [Dashboard](dashboard.md)
-- [Devices](devices.md)
-- [Topology](topology.md)
-- [Settings](settings.md)
-- [Account](account.md)
+1. Dashboard and Devices load the current user's saved inventory through `GET /api/devices`. The shared request helper supplies the bearer token.
+2. A `401` clears the token and redirects to Login. Other load failures appear on the page. The inventory hook cancels the pending request when the page unmounts. [deviceInventory.js](../../frontend/src/services/deviceInventory.js)
+3. Both pages use the same count cards for Total, Unknown, Online, Warning, and Offline. Counts display a dash while the inventory loads. [DeviceSummary.jsx](../../frontend/src/components/DeviceSummary.jsx)
+4. On the first inventory visit after sign-in, the shared inventory hook displays the saved list and starts an asynchronous check through `POST /api/devices/initial-check`. When replies arrive, it updates the displayed status and reply time for matching devices.
+5. Both pages use the same table for name, type, IP, status, location, and last ping reply. The table displays an empty message when there are no saved devices. [DeviceList.jsx](../../frontend/src/components/DeviceList.jsx)
 
-## Reusable components
+## Dashboard
 
-| Component | Responsibility |
-| --- | --- |
-| [`NavBar.jsx`](../../frontend/src/components/NavBar.jsx) | Renders the Dashboard, Devices, Topology, Settings, and Account links. The NIMS text link refreshes the current page. |
-| [`SummaryCard.jsx`](../../frontend/src/components/SummaryCard.jsx) | Renders a metric label and value on Dashboard and Devices. It accepts `title`, `value`, and optional `status` and `description` props. |
-| [`DeviceList.jsx`](../../frontend/src/components/DeviceList.jsx) | Takes a `devices` array and renders a table with device name, type, IP address, status, and location. Each row uses the device ID as its React key. |
+1. Dashboard shows the inventory count cards and a read-only list of every saved device, including online devices such as SW1.
+2. **Needs attention** lists only devices marked Warning or Offline. It shows the saved name and location and links to the Devices page.
+3. Opening Dashboard after adding, editing, or scanning devices loads the saved inventory again. [Dashboard.jsx](../../frontend/src/pages/Dashboard.jsx)
 
-## Authentication and API requests
+## Devices
 
-The frontend sends requests with `fetch` inside the page components. [`vite.config.js`](../../frontend/vite.config.js) forwards relative `/api` requests to Express at `127.0.0.1:3000` during development. Register currently calls that Express address directly.
+1. **Add Device** opens a blank dialog for name, type, management IP, and location.
+2. The **⋯** button at the end of an existing row opens the Edit action. Edit opens the same dialog with the current details.
+3. The dialog submits `POST /api/devices` for new devices or `PUT /api/devices/:id` for edits. While saving, submission is disabled. Validation and duplicate-IP errors appear inside the dialog.
+4. A successful save updates the visible list and counts. Changing the management IP clears the previous reply time and returns the device to Unknown. [Devices.jsx](../../frontend/src/pages/Devices.jsx)
+5. **Load server interfaces** calls `GET /api/network/host`. An administrator can select an eligible interface and run an on-demand scan through `POST /api/network/scan`.
+6. Results show each address, saved name and type when available, ping result, response time, and check time. An unsaved address that replies is shown as an **End device** in the results. [NetworkDiscovery.jsx](../../frontend/src/components/NetworkDiscovery.jsx)
+7. A successful reply updates the matched device's last-reply time and shows an Unknown device as Online. Existing reply history also appears as Online for devices still stored as Unknown. Online here reflects a recorded reply, and a missed ping leaves the previous successful observation in place. [Network discovery implementation](../network-discovery.md)
 
-| Action | Request | Frontend behavior |
-| --- | --- | --- |
-| Register | `POST /api/auth/register` | Sends `username`, `email`, `full_name`, and `password`. A successful response opens the thank-you page. |
-| Log in | `POST /api/auth/login` | Sends `username` and `password`. On success, Login saves the returned token as `nimsSessionToken` and opens Devices. |
-| Load profile | `GET /api/test/protected` | Sends the token in the `Authorization` header as a bearer token. Account displays the response’s `user` object. A missing token or HTTP 401 returns the user to Login. |
-| Log out | `POST /api/auth/logout` | Sends the same bearer token. On success or HTTP 401, Account clears the saved token and returns to Login. Other failures display an error and allow a retry. |
+## Topology, Settings, and Account
 
-Account checks the session when it loads. The other application pages currently render without a frontend route guard.
-
-## Device data and the Add Device dialog
-
-[`Devices.jsx`](../../frontend/src/pages/Devices.jsx) owns the device array and uses a React ref to open and close the native dialog. The form reads the name, type, management IP, and location with `FormData`. **Save device** assigns a local ID and an **Unknown** status, adds the row to the device array, resets the form, and closes the dialog. **Cancel** closes the dialog without adding a device.
-
-Refreshing the page resets the device array to sample data. Summary counts are static samples. The page has TODOs for fetching the signed-in user’s devices from Express and appending the saved record returned by the API. Express will determine ownership from the session.
-
-## Frontend directories and scripts
-
-| Location | Purpose |
-| --- | --- |
-| `frontend/public/` | Reserved for static assets served directly by Vite. |
-| `frontend/src/pages/` | Route-level UI, form handlers, and page state. |
-| `frontend/src/components/` | Shared navigation, cards, and the device table. |
-| `frontend/src/locales/` | JSON translation dictionaries for the Settings page. |
-| `frontend/src/services/` | Reserved for shared API clients. Requests currently live in the pages. |
-| `frontend/src/styles/` | Reserved for shared stylesheets. |
-| [`frontend/package.json`](../../frontend/package.json) | Defines `dev` for the Vite server, `build` for the production bundle, and `preview` for serving that bundle locally. |
+1. Topology displays the translated page heading as a placeholder. [Topology.jsx](../../frontend/src/pages/Topology.jsx)
+2. Settings saves language, time zone, and 12- or 24-hour clock selections in the browser. The date and time section shows a preview. Scan results and last-ping times in Devices and Dashboard use that same clock format and time zone when displayed. [Settings.jsx](../../frontend/src/pages/Settings.jsx)
+3. Account fetches the signed-in user's name, username, email, and role from `GET /api/test/protected`. An absent or expired session returns to Login.
+4. **Log out** calls `POST /api/auth/logout`. Success or an expired session clears the local token and returns to Login. A network or server error presents a retry message. [Account.jsx](../../frontend/src/pages/Account.jsx)

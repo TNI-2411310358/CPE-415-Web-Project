@@ -1,22 +1,12 @@
 import { Router } from "express";
-import { isPrivateIPv4, scanSubnet } from "../../check-devices.mjs";
+import { scanSubnet } from "../../check-devices.mjs";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { allowRoles } from "../middleware/roleMiddleware.js";
 import { listDevices, recordDeviceReplies } from "../repositories/deviceRepository.js";
-import { readHostInterfaces } from "../services/hostNetwork.js";
+import { privateInterfaces } from "../services/hostNetwork.js";
 
 const router = Router();
 let scanning = false;
-
-function privateInterfaces() {
-  return readHostInterfaces().flatMap(({ name, addresses }) =>
-    addresses
-      .filter(({ address, internal }) => !internal && isPrivateIPv4(address))
-      .map(({ address, cidr }) => ({
-        name, address, cidr, canScan: process.platform === "linux" && Boolean(cidr?.endsWith("/24")),
-      })),
-  );
-}
 
 router.use(authMiddleware, allowRoles("admin"));
 router.use((_req, res, next) => {
@@ -50,7 +40,8 @@ router.post("/scan", async (req, res) => {
         return {
           ...result,
           device: device ? {
-            id: device.id, name: device.name, type: device.type, lastSeenAt: device.lastSeenAt,
+            id: device.id, name: device.name, type: device.type, status: device.status,
+            lastSeenAt: device.lastSeenAt,
           } : null,
         };
       }),

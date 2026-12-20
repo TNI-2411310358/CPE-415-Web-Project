@@ -78,10 +78,8 @@ async function saveScan(scan) {
   }
 }
 
-export async function scanSubnet(ip, { onResult = () => {}, onError = () => {} } = {}) {
-  const targets = getScanTargets(ip);
+export async function checkAddresses(targets, { onResult = () => {}, onError = () => {} } = {}) {
   const batchSize = 16;
-  const startedAt = new Date().toISOString();
   const results = [];
 
   for (let start = 0; start < targets.length; start += batchSize) {
@@ -94,6 +92,13 @@ export async function scanSubnet(ip, { onResult = () => {}, onError = () => {} }
     results.push(...checks);
   }
 
+  return results;
+}
+
+export async function scanSubnet(ip, callbacks) {
+  const targets = getScanTargets(ip);
+  const startedAt = new Date().toISOString();
+  const results = await checkAddresses(targets, callbacks);
   const scan = {
     inputIp: ip,
     subnet: `${targets[0].split(".").slice(0, 3).join(".")}.0/24`,
