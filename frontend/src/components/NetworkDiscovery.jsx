@@ -1,32 +1,63 @@
+import { ScanActivity, Skeleton } from "./Loading.jsx";
+import { useEffect, useRef, useState } from "react";
 import { networkRequest } from "../services/network.js";
 import { createDateTimeFormatter } from "../services/dateTime.js";
-import { useState } from "react";
 import { useLocale } from "../locales/LocaleProvider.jsx";
 
-function compareScanResults(first, second) {
-  // All results in a scan share the same /24 prefix.
-  const hostNumber = ({ ip }) => Number(ip.slice(ip.lastIndexOf(".") + 1));
-  return hostNumber(first) - hostNumber(second);
+function subnetOf(address) {
+  return address.replace(/\.\d+$/, ".0/24");
 }
 
-export default function NetworkDiscovery({ devices, onScanComplete, onAddDiscovered }) {
+function Review({ scan, devices, onAddDiscovered }) {
   const { language, text } = useLocale();
   const clock = createDateTimeFormatter(language);
   const labels = text.discovery;
-  const savedByIp = devices && new Map(devices.map((device) => [device.ipAddress, device]));
-  const [interfaces, setInterfaces] = useState(null);
+  const saved = new Map(devices.map((device) => [device.ipAddress, device]));
+  return (
+    <>
+      <p>{scan.subnet} · {labels.reviewHint}</p>
+      {!scan.results.length && <p role="status">{labels.noReplies}</p>}
+      {scan.results.map((host) => {
+        const device = saved.get(host.ip);
+        return (
+          <div className="host" key={host.ip}>
+            <div>
+              <strong>{host.ip} · {device?.name ?? labels.endDevice}</strong>
+              <p>{device && `${device.type} · `}{labels[host.result]}
+                {host.responseMs != null && ` · ${host.responseMs} ms`}
+              </p>
+              <small>{clock.format(new Date(host.checkedAt))}</small>
+            </div>
+            {!device && host.result === "reply" && (
+              <button type="button" onClick={() => onAddDiscovered(host.ip)}>{labels.addDiscovered}</button>
+            )}
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+export default function NetworkDiscovery({ devices, onScanComplete, onAddDiscovered }) {
+  const { text } = useLocale();
+  const labels = text.discovery;
+  const dialog = useRef(null);
+  const [interfaces, setInterfaces] = useState([]);
   const [address, setAddress] = useState("");
   const [scan, setScan] = useState(null);
   const [pending, setPending] = useState("");
   const [error, setError] = useState("");
 
-  async function loadInterfaces() {
+  async function openDialog() {
+    dialog.current.showModal();
+    setScan(null);
+    setAddress("");
+    setInterfaces([]);
     setPending("loading");
     setError("");
     try {
       const data = await networkRequest("host");
-      setInterfaces(data.interfaces);
-      setAddress("");
+      setInterfaces(data.interfaces.filter((entry) => entry.canScan));
     } catch (error) {
       setError(error.message);
     } finally {
@@ -34,19 +65,27 @@ export default function NetworkDiscovery({ devices, onScanComplete, onAddDiscove
     }
   }
 
+  useEffect(() => {
+    if (devices && window.location.hash === "#scan") {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      openDialog();
+    }
+  }, [devices]);
+
   async function startScan(event) {
     event.preventDefault();
+    if (pending || !address) return;
     setPending("scanning");
     setError("");
-    setScan(null);
     try {
       const result = await networkRequest("scan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ address }),
       });
-      setScan({ ...result, results: [...result.results].sort(compareScanResults) });
-      onScanComplete(result.results);
+      const results = [...result.results].sort((a, b) => a.ip.localeCompare(b.ip, "en", { numeric: true }));
+      setScan({ ...result, results });
+      onScanComplete(results);
     } catch (error) {
       setError(error.message);
     } finally {
@@ -55,73 +94,45 @@ export default function NetworkDiscovery({ devices, onScanComplete, onAddDiscove
   }
 
   return (
-    <section aria-labelledby="network-discovery-title">
-      <h2 id="network-discovery-title">{labels.title}</h2>
-      <button type="button" onClick={loadInterfaces} disabled={Boolean(pending)}>
-        {labels.load}
+    <>
+      <button className="secondary" type="button" disabled={!devices || !!pending} onClick={openDialog}>
+        {labels.scan}
       </button>
-      {pending && <p role="status">{labels[pending]}</p>}
-      {error && <p role="alert">{Object.hasOwn(labels, error) ? labels[error] : labels.requestFailed}</p>}
-      {interfaces && (
-        <form onSubmit={startScan}>
-          <label htmlFor="discovery-interface">{labels.interface}</label>{" "}
-          <select
-            id="discovery-interface"
-            value={address}
-            onChange={(event) => setAddress(event.target.value)}
-            disabled={Boolean(pending)}
-            required
-          >
-            <option value="">{labels.choose}</option>
-            {interfaces.map((entry) => (
-              <option key={`${entry.name}:${entry.address}`} value={entry.address} disabled={!entry.canScan}>
-                {entry.name} · {entry.cidr ?? entry.address}
-              </option>
-            ))}
-          </select>{" "}
-          <button type="submit" disabled={!address || Boolean(pending)}>{labels.scan}</button>
-          {!interfaces.some((entry) => entry.canScan) && <p>{labels.noNetworks}</p>}
-        </form>
-      )}
-      {scan?.results.length === 0 && <p role="status">{labels.noReplies}</p>}
-      {scan?.results.length > 0 && (
-        <table>
-          <caption>{scan.subnet}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{text.devices.ip}</th>
-              <th scope="col">{text.devices.device}</th>
-              <th scope="col">{text.devices.type}</th>
-              <th scope="col">{text.devices.status}</th>
-              <th scope="col">{labels.responseTime}</th>
-              <th scope="col">{labels.checked}</th>
-              <th scope="col" aria-label={text.devices.actions} />
-            </tr>
-          </thead>
-          <tbody>
-            {scan.results.map((host) => {
-              const device = savedByIp ? savedByIp.get(host.ip) : host.device;
-              return (
-                <tr key={host.ip}>
-                  <th scope="row">{host.ip}</th>
-                  <td>{device?.name ?? "—"}</td>
-                  <td>{device
-                    ? (device.type === "Other" ? text.devices.other : device.type)
-                    : (host.result === "reply" ? labels.endDevice : "—")}</td>
-                  <td>{labels[host.result]}</td>
-                  <td>{host.responseMs === null ? "—" : `${host.responseMs} ms`}</td>
-                  <td>{clock.format(new Date(host.checkedAt))}</td>
-                  <td>{onAddDiscovered && !device && host.result === "reply" && (
-                    <button type="button" onClick={() => onAddDiscovered(host.ip)}>
-                      {labels.addDiscovered}
-                    </button>
-                  )}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      )}
-    </section>
+      <dialog className="scan" ref={dialog} aria-labelledby="scan-title"
+        onCancel={(event) => { if (pending === "scanning") event.preventDefault(); }}>
+        <h2 id="scan-title">{scan ? labels.review : labels.scan}</h2>
+        {pending === "scanning" ? (
+          <ScanActivity label={labels.scanning} subnet={subnetOf(address)} />
+        ) : scan ? (
+          <>
+            <Review scan={scan} devices={devices} onAddDiscovered={onAddDiscovered} />
+            <footer><button onClick={() => dialog.current.close()}>{text.history.close}</button></footer>
+          </>
+        ) : (
+          <form onSubmit={startScan}>
+            <p>{labels.instructions}</p>
+            <label htmlFor="discovery-interface">{labels.managed}</label>
+            {pending === "loading" && <Skeleton label={labels.loading} rows={1} />}
+            <select hidden={pending === "loading"} id="discovery-interface" value={address} required disabled={!!pending || !interfaces.length}
+              onChange={(event) => setAddress(event.target.value)}>
+              <option value="">{labels.chooseSubnet}</option>
+              {interfaces.map((entry) => (
+                <option key={entry.name + entry.address} value={entry.address}>
+                  {entry.name} · {subnetOf(entry.address)}
+                </option>
+              ))}
+            </select>
+            <small>{labels.authorized}</small>
+            {error && <p role="alert">{Object.hasOwn(labels, error) ? labels[error] : labels.requestFailed}</p>}
+            {!pending && !error && !interfaces.length && <p>{labels.chooseMonitoring} <a href="/settings">{text.nav.settings}</a></p>}
+            <footer>
+              <button type="button" className="secondary"
+                onClick={() => dialog.current.close()}>{text.devices.cancel}</button>
+              <button type="submit" disabled={!address || !!pending}>{labels.start}</button>
+            </footer>
+          </form>
+        )}
+      </dialog>
+    </>
   );
 }

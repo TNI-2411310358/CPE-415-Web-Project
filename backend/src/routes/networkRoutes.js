@@ -17,8 +17,8 @@ router.use((_req, res, next) => {
   next();
 });
 
-router.get("/host", (_req, res) => {
-  res.json({ interfaces: privateInterfaces() });
+router.get("/host", async (_req, res) => {
+  res.json({ interfaces: await monitoringNetworks() });
 });
 
 router.get("/monitoring", async (_req, res) => {
@@ -45,8 +45,8 @@ router.post("/monitoring/test", async (req, res) => {
 });
 
 router.post("/scan", async (req, res) => {
-  const network = privateInterfaces().find(({ address, canScan }) =>
-    canScan && address === req.body?.address,
+  const network = (await monitoringNetworks()).find(({ address }) =>
+    address === req.body?.address,
   );
 
   if (!network) return res.status(400).json({ code: "invalidNetwork" });
@@ -82,7 +82,7 @@ router.post("/scan", async (req, res) => {
 });
 
 router.use((error, _req, res, _next) => {
-  console.error("Network discovery error:", error.message);
+  console.error("Network discovery error:");
   res.status(500).json({ code: "requestFailed" });
 });
 

@@ -9,10 +9,20 @@ export default function RegisterThanks() {
   }, []);
 
   return (
-    <main>
+    <main className="auth confirmation">
+      <aside>
+        <div>
+          <strong>NIMS</strong>
+          <p>Network Infrastructure<br />Management System</p>
+        </div>
+      </aside>
+      <div className="form-area">
+        <section>
         <h1>{text.auth.thanks}</h1>
         <p>{text.auth.returning}</p>
-        <a href="/">{text.auth.returnNow}</a>
+        <a className="button primary" href="/">{text.auth.returnNow}</a>
+        </section>
+      </div>
     </main>
   )
 }

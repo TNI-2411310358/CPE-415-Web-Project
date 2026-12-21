@@ -17,7 +17,7 @@ export async function listDevices(ownerId) {
 }
 
 export async function listDeviceOwners() {
-  const [rows] = await pool.query("SELECT DISTINCT owner_id AS ownerId FROM devices ORDER BY owner_id");
+  const [rows] = await pool.query("SELECT DISTINCT owner_id AS ownerId FROM devices JOIN users ON users.id = devices.owner_id WHERE users.is_active = 1 ORDER BY owner_id");
   return rows.map(({ ownerId }) => ownerId);
 }
 

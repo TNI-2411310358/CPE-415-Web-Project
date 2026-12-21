@@ -6,3 +6,4 @@ coverage/
 !.env.example
 backend/scan-results/
 backend/host-config/
+/frontend/design/screenshots/

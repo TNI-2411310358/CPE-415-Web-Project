@@ -1,0 +1,76 @@
+/* Only opacity and transforms animate, with no JS timers or layout work. */
+.skeleton-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr .65fr;
+  align-items: center;
+  gap: 12%;
+  height: 40px;
+}
+.skeleton-row span, .metric-placeholder {
+  display: block;
+  background: #d8e5f5;
+  border-radius: 5px;
+  height: 13px;
+}
+.skeleton-row:nth-child(even) span:first-child { width: 74%; }
+.metric-placeholder { width: 52px; max-width: 100%; height: 32px; }
+.inventory .skeleton { margin-top: 16px; }
+.inventory .skeleton::before {
+  content: "";
+  display: block;
+  height: 44px;
+  border-radius: 6px;
+  background: var(--paper);
+}
+.inventory .skeleton-row {
+  padding: 0 12px;
+  height: 64px;
+  border-bottom: 1px solid var(--paper);
+}
+.scan .skeleton-row { height: 46px; margin-top: 6px; display: block; }
+.scan .skeleton-row span { display: none; }
+.scan .skeleton-row span:first-child { display: block; height: 100%; }
+.scan-activity {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px 12px;
+  border-radius: 12px;
+  background: var(--navy);
+  text-align: center;
+  color: white;
+}
+.scan-activity > span { color: var(--mint); font-variant-numeric: tabular-nums; }
+.radar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 164px;
+  aspect-ratio: 1;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  border: 1px solid #456ea4;
+  background:
+    linear-gradient(#345983, #345983) center / 100% 1px no-repeat,
+    linear-gradient(#345983, #345983) center / 1px 100% no-repeat,
+    repeating-radial-gradient(circle, transparent 0 25px, #345983 26px 27px);
+}
+.radar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(transparent 270deg, #79f4d477 358deg, var(--mint) 359deg);
+}
+.radar img { position: relative; width: 64px; }
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton > div, .metric-placeholder { animation: breathe 1s .2s ease-in-out infinite alternate; }
+  .radar::before { animation: sweep 2.4s linear infinite; }
+}
+@keyframes breathe { to { opacity: .45; } }
+@keyframes sweep { to { transform: rotate(1turn); } }
+@media (max-width: 980px) {
+  .inventory .skeleton::before { display: none; }
+  .inventory .skeleton-row { height: 98px; grid-template-columns: 1fr 1fr; gap: 10px; padding: 18px 4px; }
+  .inventory .skeleton-row span:first-child { grid-column: span 2; max-width: 42%; }
+}

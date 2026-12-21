@@ -4,4 +4,4 @@ NIMS is a Network Infrastructure Management System built with React, Express, an
 
 ## Local development
 
-Follow the [CLI setup guide](docs/local-setup-cli.md) to import the database and start the app. The [development overview](docs/setup.md) describes the available pages and their current behavior.
+Use the [startup guides](docs/startup/README.md) to run MariaDB, Express, and React. For a fresh installation, follow the [CLI setup guide](docs/local-setup-cli.md) to install MariaDB and import the schema. The [development overview](docs/setup.md) describes the available pages and their current behavior.

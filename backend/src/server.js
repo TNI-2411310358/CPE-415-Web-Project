@@ -1,12 +1,6 @@
 import app from './app.js';
 import { scheduleDeviceChecks } from './services/initialDeviceCheck.js';
 
-try {
-  process.loadEnvFile();
-} catch (error) {
-  if (error.code !== 'ENOENT') throw error;
-}
-
 const port = Number(process.env.PORT ?? 3000);
 
 const server = app.listen(port, '127.0.0.1', () => {

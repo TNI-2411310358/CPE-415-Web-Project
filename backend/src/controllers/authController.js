@@ -33,7 +33,7 @@ export async function register(req, res) {
             });
         }
 
-        console.error('Register Error:', error);
+        console.error('Register Error:');
 
         return res.status(500).json({
             success: false,
@@ -76,7 +76,7 @@ export async function login(req, res) {
             });
         }
 
-        console.error('Login Error:', error);
+        console.error('Login Error:');
 
         return res.status(500).json({
             success: false,
@@ -119,7 +119,7 @@ export async function logout(req, res) {
             });
         }
 
-        console.error('Logout Error:', error);
+        console.error('Logout Error:');
 
         return res.status(500).json({
             success: false,

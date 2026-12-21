@@ -1,46 +1,61 @@
+import { Skeleton } from "../components/Loading.jsx";
 import { useLocale } from "../locales/LocaleProvider.jsx";
 import DeviceSummary from "../components/DeviceSummary.jsx";
-import DeviceList from "../components/DeviceList.jsx";
 import { useDeviceInventory } from "../services/deviceInventory.js";
+import patch from "../assets/Patch.svg";
 
-export default function Dashboard() {
+function Panel({ title, description, href, action, children }) {
+  return (
+    <section className="panel">
+      <h2>{title}</h2>
+      <p>{description}</p>
+      <div>{children}</div>
+      <a href={href}>{action} →</a>
+    </section>
+  );
+}
+
+export default function Dashboard({ modules = null }) {
   const { text } = useLocale();
+  const labels = text.dashboard;
   const { devices, loadError, initialChecking } = useDeviceInventory();
-  const needsAttention = devices?.filter(({ status }) => ["Warning", "Offline", "Unreachable"].includes(status));
+  const issues = devices?.filter(({ status }) => ["Warning", "Offline", "Unreachable"].includes(status));
 
   return (
-    <main className="dashboard-page">
-      <header>
-        <h1>{text.nav.dashboard}</h1>
-        <p>{text.dashboard.description}</p>
+    <main className="container dashboard-page">
+      <header className="hero">
+        <div>
+          <strong>NIMS &nbsp;/&nbsp; NETWORK OPERATIONS</strong>
+          <h1>{labels.heading}</h1>
+          <p>{labels.description}</p>
+          <div className="actions">
+            <a className="button" href="/devices#scan">{text.discovery.scan}</a>
+            <a className="button secondary" href="/topology">{labels.topology}</a>
+          </div>
+        </div>
+        <div className="patch"><img src={patch} alt="Patch" /></div>
       </header>
-
-      <DeviceSummary devices={devices} />
+      <DeviceSummary devices={devices} loading={!devices && !loadError} />
       {initialChecking && <p role="status">{text.devices.initialChecking}</p>}
-      {devices && <DeviceList devices={devices} />}
-
-      <section aria-labelledby="needs-attention-title">
-        <header>
-          <h2 id="needs-attention-title">{text.dashboard.attention}</h2>
-          <a href="/devices">{text.dashboard.openList}</a>
-        </header>
-
-        {!devices && (loadError
-          ? <p role="alert">{text.devices.loadFailed}</p>
-          : <p role="status">{text.devices.loading}</p>)}
-        {needsAttention?.length === 0 && <p>{text.dashboard.noAttention}</p>}
-        {needsAttention?.length > 0 && (
-          <ul>
-            {needsAttention.map(({ id, name, location, status }) => (
-              <li key={id}>
-                <strong>{name}</strong>{" "}
-                {location && <span>{location} </span>}
-                <span data-status={status.toLowerCase()}>{text.devices[status.toLowerCase()]}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <div className="modules">
+        <Panel title={labels.attention} description={labels.issues} href="/devices" action={labels.openList}>
+          {loadError && <p role="alert">{text.devices.loadFailed}</p>}
+          {!devices && !loadError && <Skeleton label={text.devices.loading} />}
+          {issues?.length === 0 && <p>{devices.length ? labels.noAttention : text.devices.empty}</p>}
+          {issues?.slice(0, 2).map(({ id, name, location, type, status }) => (
+            <div className="issue" key={id}>
+              <a href={`/devices?device=${id}`}>{name}</a>
+              <span>{[location, type === "Other" ? text.devices.other : type].filter(Boolean).join(" · ")}</span>
+              <b data-status={status.toLowerCase()}>{text.devices[status.toLowerCase()]}</b>
+            </div>
+          ))}
+        </Panel>
+        <Panel title={labels.discovery} description={labels.review} href="/devices#scan" action={text.discovery.scan}>
+          <h3>{labels.discover}</h3>
+          <p>{text.discovery.authorized}</p>
+        </Panel>
+        {modules}
+      </div>
     </main>
   );
 }

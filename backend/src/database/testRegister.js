@@ -1,24 +1,22 @@
+import { randomUUID } from 'node:crypto';
 
-import 'dotenv/config';
-
-import { registerUser } from '../services/authService.js';
-import pool from '../config/db.js';
-
+if (process.env.NODE_ENV !== 'test' || process.env.DB_NAME !== 'nims_review' || !process.env.DB_SOCKET) {
+    throw new Error('Requires the isolated nims_review test socket');
+}
+const { registerUser } = await import('../services/authService.js');
+const { default: pool } = await import('../config/db.js');
+const username = randomUUID();
 try {
-    const user = await registerUser({
-        username: 'testuser01',
-        email: 'testuser01@example.com',
-        fullName: 'Test User',
-        password: 'TestPassword123'
+    await registerUser({
+        username,
+        email: username + '@example.invalid',
+        full_name: 'Registration fixture',
+        password: randomUUID()
     });
-
-    console.log('Register Successfully!');
-    console.log(user);
-
-} catch (error) {
-    console.error('Register Failed!');
-    console.error(error.message);
-
+    console.log('Registration succeeded');
+} catch {
+    console.error('Registration failed');
+    process.exitCode = 1;
 } finally {
     await pool.end();
 }

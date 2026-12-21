@@ -1,0 +1,104 @@
+.primary, .button.primary { background: #2054c9; color: white; min-width: 170px; }
+.danger { background: #a32944; color: white; }
+.auth .brand-copy span { width: max-content; min-width: 210px; }
+.auth.confirmation aside { background: #11243b; display: grid; align-content: center; padding: 42px; }
+.confirmation aside strong { font-size: 52px; }
+.confirmation aside p { color: white; font-size: 24px; font-weight: 600; line-height: 1.6; }
+.confirmation section { width: min(100%, 432px); display: grid; gap: 16px; }
+.site-nav + main.workspace { width: min(1184px, 92%); padding-top: 38px; }
+.workspace > header h1 { font-size: 38px; }
+.workspace > header h2 { margin-top: 24px; font-size: 28px; }
+.workspace > header p { font-size: 16px; margin-top: 8px; }
+.workspace .panel { padding: 22px; margin-top: 24px; }
+.panel-heading, .delete-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.tag, .badge { display: inline-block; font-size: 13px; border-radius: 6px; padding: 4px 10px; font-weight: 550; }
+.tag { border-radius: 24px; background: #e9f0ff; color: var(--blue); }
+.badge { color: var(--tone); background: var(--tint, #e4ebf5); }
+.profile-data { display: grid; grid-template-columns: 1fr 1fr 2.5fr; gap: 20px; margin: 18px 0; }
+.workspace dt, .device-fields dt { font-size: 14px; color: var(--muted); }
+.workspace dd, .device-fields dd { margin: 8px 0 0; font-size: 17px; font-weight: 550; }
+.account-page button.primary { margin-top: 14px; }
+.preferences, .device-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 28px; }
+.preferences h2 { margin-bottom: 28px; }
+.preferences label, .monitoring label { display: block; font-weight: 600; }
+.preferences label { margin-top: 20px; }
+.preferences select { width: 100%; background: white; margin: 6px 0; }
+.preferences small { display: block; }
+.preferences .preview { padding: 10px 12px; border-radius: 5px; color: var(--navy); background: #e9f0ff; margin-top: 36px; }
+.monitoring form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; max-width: 620px; margin-top: 20px; }
+.monitoring label { grid-column: 1/-1; }
+.monitoring button { min-width: 150px; }
+.device-editor { width: min(600px, 94%); }
+.device-editor h2 { font-size: 26px; margin-bottom: 6px; }
+.device-editor p { margin: 0 0 16px; font-size: 14px; }
+.device-editor input, .device-editor select { background: white; }
+.device-fields { gap: 14px; }
+.device-editor small { display: block; margin-top: 6px; }
+.device-editor footer { flex-wrap: wrap; }
+.device-editor footer .secondary { min-width: 100px; }
+.delete-row { padding: 12px; border-radius: 6px; background: #fce6eb; color: #93213c; }
+
+/* The lines belong to the nested lists so only saved device links are drawn. */
+.map-layout { display: grid; grid-template-columns: minmax(0, 4fr) 1.8fr; gap: 24px; margin-top: 14px; }
+.map-layout aside { display: flex; flex-direction: column; gap: 12px; align-items: start; }
+.map-layout .badge { min-width: 100px; text-align: left; }
+.map-canvas { background: #f1f5fa; border-radius: 9px; overflow: auto; min-height: 420px; max-height: 70vh; padding: 26px; }
+.map-canvas ul { margin: 0; padding: 0; list-style: none; }
+.forest { display: flex; flex-wrap: wrap; gap: 20px; min-height: 350px; align-items: center; }
+.forest li { display: flex; position: relative; align-items: center; padding: 14px 0; }
+.forest li li { padding-left: 70px; }
+.forest li ul { padding-left: 32px; position: relative; }
+.forest li ul::before, .forest li li::before, .forest li li::after {
+  content: ""; position: absolute; top: 50%; left: 0; width: 32px; border-top: 1px solid #879ab0;
+}
+.forest li li::before { width: 70px; }
+.forest li li::after { width: 0; border-top: 0; border-left: 1px solid #879ab0; top: 0; height: 100%; }
+.forest li li:first-child::after { top: 50%; height: 50%; }
+.forest li li:last-child::after { height: 50%; }
+.forest li li:only-child::after { display: none; }
+.map-node { width: 150px; padding: 0; background: none; display: grid; justify-items: center; gap: 3px; font-weight: 400; font-size: 13px; }
+.map-node img { padding: 11px; width: 62px; height: 62px; background: white; border-radius: 10px; border: 1px solid var(--line); }
+.map-node:hover img, .map-node:focus-visible img { border-color: var(--blue); }
+.map-node strong { font-size: 15px; max-width: 145px; }
+.map-node .badge { margin-top: 4px; }
+@media (min-width: 801px) {
+  .forest li ul::before, .forest li li::before, .forest li li::after { transform: translateY(-39px); }
+  .map-node { position: relative; }
+}
+.forest li:has(> ul) > .map-node::after, .forest li li > .map-node::before {
+  position: absolute; content: ""; width: 44px; top: 30px; border-top: 1px solid #879ab0;
+}
+.forest li:has(> ul) > .map-node::after { right: 0; }
+.forest li li > .map-node::before { left: 0; }
+@media (max-width: 1080px) {
+  .map-layout { grid-template-columns: 1fr; }
+  .map-layout aside { flex-direction: row; flex-wrap: wrap; align-items: center; }
+}
+@media (max-width: 800px) {
+  .auth.confirmation aside { padding: 24px; }
+  .confirmation aside strong { font-size: 32px; }
+  .confirmation aside p { font-size: 16px; }
+  .site-nav + main.workspace { padding-top: 20px; }
+  .workspace .panel { padding: 16px; margin-top: 16px; }
+  .workspace > header h1 { font-size: 32px; }
+  .preferences, .profile-data, .monitoring form { grid-template-columns: 1fr; gap: 10px; }
+  .monitoring input { min-width: 0; }
+  .map-canvas { min-height: 180px; padding: 14px; }
+  .forest, .forest li { display: block; min-height: 0; padding: 0; }
+  .forest li ul { padding: 0 0 0 26px; }
+  .forest li li { padding: 0 0 0 24px; }
+  .forest li ul::before, .forest .map-node::before, .forest .map-node::after { display: none; }
+  .forest li li::before { width: 24px; top: 48px; }
+  .forest li li:first-child::after { top: 0; height: 100%; }
+  .forest li li:last-child::after { height: 48px; }
+  .forest li li:only-child::after { display: block; }
+  .map-node { display: grid; grid-template-columns: 52px 125px; gap: 1px 10px; justify-items: start; width: max-content; min-height: 96px; align-content: center; text-align: left; }
+  .map-node img { grid-row: span 3; align-self: center; width: 52px; height: 52px; padding: 7px; }
+  .map-node strong { max-width: 125px; }
+}
+@media (max-width: 540px) {
+  .device-fields { grid-template-columns: 1fr; gap: 0; }
+  .device-fields div { margin-bottom: 12px; }
+  .device-editor footer { margin-top: 18px; gap: 8px; }
+  .device-editor footer button { min-width: 0; flex: 1; }
+}

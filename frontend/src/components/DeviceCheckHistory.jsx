@@ -1,3 +1,4 @@
+import { Skeleton } from "./Loading.jsx";
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "../locales/LocaleProvider.jsx";
 import { createDateTimeFormatter } from "../services/dateTime.js";
@@ -35,7 +36,8 @@ export default function DeviceCheckHistory({ device, onClose }) {
     <dialog ref={dialog} onClose={onClose} aria-labelledby="device-history-title">
       <h2 id="device-history-title">{labels.title} · {device.name}</h2>
       <p>{device.ipAddress}</p>
-      {!history && <p role={failed ? "alert" : "status"}>{failed ? labels.failed : labels.loading}</p>}
+      {failed && <p role="alert">{labels.failed}</p>}
+      {!history && !failed && <Skeleton label={labels.loading} rows={4} />}
       {outage && (
         <section aria-label={labels.outage}>
           <h3>{labels.outage}</h3>

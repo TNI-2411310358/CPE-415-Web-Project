@@ -11,7 +11,10 @@
     "hour24": "24-hour",
     "preview": "Preview",
     "localization": "Localization",
-    "language": "Language"
+    "language": "Language",
+    "preferences": "Preferences",
+    "description": "Choose how dates, times and display language appear throughout NIMS.",
+    "options": "Other options"
   },
   "common": {
     "username": "Username",
@@ -34,9 +37,9 @@
   "auth": {
     "login": "Login",
     "logIn": "Log in",
-    "newHere": "New here?",
+    "newHere": "New to NIMS?",
     "createLink": "Create an account",
-    "createTitle": "Create your Account Here",
+    "createTitle": "Create an account",
     "create": "Create account",
     "confirmPassword": "Confirm password",
     "mismatch": "Passwords do not match.",
@@ -50,9 +53,21 @@
     "shortPassword": "Use at least 8 characters for your password.",
     "duplicateUsername": "This username is already in use.",
     "duplicateEmail": "This email is already in use.",
-    "thanks": "Thanks for submitting your registration",
+    "thanks": "Account created",
     "returning": "Returning to login in 3 seconds.",
-    "returnNow": "Go to login now"
+    "returnNow": "Go to login now",
+    "join": "Let’s get you connected.",
+    "welcome": "Back on the network.",
+    "description": "Your devices, links, and network health in one place.",
+    "usernameHint": "Enter your username",
+    "passwordHint": "Enter your password",
+    "joinDescription": "Create an account to get to know your devices and how they connect.",
+    "viewerNote": "New accounts receive Viewer access.",
+    "nameHint": "Enter your full name",
+    "chooseName": "Choose a username",
+    "choosePassword": "Choose a password",
+    "repeatPassword": "Reenter your password",
+    "back": "Back to login"
   },
   "account": {
     "description": "Review your profile and access level.",
@@ -62,24 +77,26 @@
     "session": "Session",
     "logout": "Log out",
     "loggingOut": "Logging out…",
-    "logoutError": "Couldn’t log out. Try again."
+    "logoutError": "Couldn’t log out. Try again.",
+    "adminAccess": "Administrators can also manage network monitoring and scan subnets.",
+    "viewerAccess": "Viewer access lets you view device health and topology."
   },
   "devices": {
-    "description": "Manage and monitor all Network Devices",
+    "description": "Monitor and manage your network device inventory.",
     "counts": "Device counts",
-    "total": "Total Devices",
+    "total": "Total",
     "online": "Online",
     "warning": "Warning",
     "offline": "Offline",
     "unknown": "Unknown",
-    "list": "Device List",
+    "list": "Device inventory",
     "overview": "Overview of all registered network devices",
     "device": "Device",
     "type": "Type",
-    "ip": "IP Address",
+    "ip": "IP address",
     "status": "Status",
     "location": "Location",
-    "add": "Add Device",
+    "add": "Add device",
     "name": "Device name",
     "chooseType": "Choose a type",
     "managementIp": "Management IP",
@@ -107,10 +124,21 @@
     "removeFailed": "Could not remove the device. Reload and try again."
   },
   "dashboard": {
-    "description": "Review the status of your saved devices.",
+    "description": "See what’s online, what needs attention, and what to do next.",
     "attention": "Needs attention",
-    "openList": "Open device list",
-    "noAttention": "No saved devices are marked Warning or Unreachable."
+    "openList": "View all devices",
+    "noAttention": "No saved devices are marked Warning or Unreachable.",
+    "heading": "Network overview",
+    "topology": "Open topology",
+    "health": "Device health",
+    "total": "Registered",
+    "online": "Reachable",
+    "warning": "Needs review",
+    "offline": "Unreachable",
+    "issues": "Start with devices that may need a closer look.",
+    "discovery": "Discovery",
+    "review": "Review discovered devices before adding them.",
+    "discover": "Find devices on a subnet"
   },
   "discovery": {
     "title": "Network discovery",
@@ -120,6 +148,7 @@
     "interface": "Server interface",
     "choose": "Choose an interface",
     "scan": "Scan subnet",
+    "chooseMonitoring": "Choose a connected private /24 in Settings before scanning.",
     "noNetworks": "Scanning requires a directly connected private /24 on a Linux or WSL server.",
     "signIn": "Sign in to use network discovery.",
     "adminRequired": "Network discovery requires an administrator account.",
@@ -133,7 +162,14 @@
     "check_error": "Check failed",
     "endDevice": "End device",
     "addDiscovered": "Add to Devices",
-    "noReplies": "No IP addresses replied to this scan."
+    "noReplies": "No IP addresses replied to this scan.",
+    "instructions": "Choose an approved subnet and review results before adding anything to the inventory.",
+    "managed": "Managed subnet",
+    "chooseSubnet": "Choose a subnet",
+    "authorized": "Only scan networks you’re authorized to manage.",
+    "start": "Start scan",
+    "review": "Review results",
+    "reviewHint": "Review each device before saving it."
   },
   "monitoring": {
     "title": "Network Monitoring",
@@ -162,5 +198,20 @@
     "ongoing": "Awaiting a successful reply",
     "duration": "Unreachable duration",
     "close": "Close"
+  },
+  "topology": {
+    "title": "Network map",
+    "description": "See where network devices sit and how they connect.",
+    "local": "Manual links · This browser only",
+    "status": "Device status",
+    "noLinks": "No links yet. Edit a device to connect it to another device.",
+    "connect": "Connect to existing device (optional)",
+    "none": "No connection",
+    "hint": "Topology links are saved in this browser only.",
+    "failed": "Device saved. Could not save the link in this browser.",
+    "addHint": "Register a device and optionally link it in Topology.",
+    "editHint": "Update device details and its topology connection.",
+    "deleteHint": "This removes the device from inventory and removes its topology links.",
+    "connected": "Connected to"
   }
 }

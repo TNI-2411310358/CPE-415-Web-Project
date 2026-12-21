@@ -56,7 +56,7 @@ Run the import in Command Prompt.
 "C:\xampp\mysql\bin\mysql.exe" -u root -p nims_db < database\nims_db.sql
 ```
 
-The dump creates `users` and `user_sessions` and includes sample rows. Import it once into a fresh database. The repository currently uses this dump to initialize the schema. Apply the device inventory migration after importing the base schema. Existing databases only need the migration. Run this from the repository root using a database administrator.
+The base SQL creates empty `users` and `user_sessions` tables. No account is seeded. See [deployment](DEPLOYMENT.md) for role provisioning and upgrade checks. Import it once into a fresh database. The repository currently uses this dump to initialize the schema. Apply the device inventory migration after importing the base schema. Existing databases need only unapplied migrations in order. Run this from the repository root using a database administrator.
 
 Ubuntu or WSL with a MariaDB system service
 

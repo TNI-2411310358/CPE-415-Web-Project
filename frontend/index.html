@@ -4,9 +4,35 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NIMS</title>
+  <style>
+      .boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 18px;
+        background: #edf3fc;
+        color: #112a4c;
+        font: bold 26px Arial, sans-serif;
+      }
+      .boot div {
+        width: min(64vw, 280px);
+        height: 12px;
+        background: #cfdef2;
+        border-radius: 6px;
+        box-shadow: 0 25px #dbe7f7, 0 50px #dbe7f7;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Visible while the React bundle is loading on slower devices. -->
+      <div role="status" class="boot">
+        NIMS
+        <div aria-hidden="true"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

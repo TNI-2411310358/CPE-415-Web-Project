@@ -1,0 +1,25 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="186" height="203" viewBox="0 0 186 203" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="PATCH &#194;&#183; editable network robot">
+<ellipse id="Drop shadow" cx="93" cy="187" rx="71" ry="9" fill="#0B2442"/>
+<rect id="Antenna mast" x="88" y="11" width="9" height="35" rx="4" fill="#9DBBF5"/>
+<circle id="Link LED aura" cx="92.5" cy="16.5" r="16.5" fill="#37699B"/>
+<circle id="Link LED" cx="92.5" cy="16.5" r="10.5" fill="#74F3D4"/>
+<rect id="Left ear" x="1" y="80" width="27" height="55" rx="11" fill="#8FABF4"/>
+<rect id="Right ear" x="158" y="80" width="27" height="55" rx="11" fill="#8FABF4"/>
+<rect id="Lower shell" x="28" y="50" width="130" height="112" rx="33" fill="#AFC3FB"/>
+<rect id="Cream face shell" x="18" y="42" width="150" height="110" rx="34" fill="#F6FAFF"/>
+<rect id="Cobalt face inset" x="30" y="54" width="126" height="84" rx="27" fill="#B4CCFF"/>
+<rect id="Midnight visor" x="39" y="63" width="108" height="66" rx="22" fill="#142B54"/>
+<ellipse id="Left eye" cx="71.5" cy="92" rx="6.5" ry="8" fill="#79F4D4"/>
+<ellipse id="Right eye" cx="114.5" cy="92" rx="6.5" ry="8" fill="#79F4D4"/>
+<rect id="Pixel smile" x="87" y="107" width="12" height="5" rx="2.5" fill="#79F4D4"/>
+<circle id="Left face indicator" cx="52.5" cy="109.5" r="2.5" fill="#7B9EED"/>
+<circle id="Right face indicator" cx="133.5" cy="109.5" r="2.5" fill="#7B9EED"/>
+<rect id="Lower chassis" x="55" y="155" width="77" height="25" rx="10" fill="#DDE8FF"/>
+<rect id="Ethernet port" x="78" y="158" width="31" height="18" rx="4" fill="#142B54"/>
+<rect id="Ethernet contact 1" x="83" y="160" width="3" height="7" rx="1" fill="#79F4D4"/>
+<rect id="Ethernet contact 2" x="89" y="160" width="3" height="7" rx="1" fill="#79F4D4"/>
+<rect id="Ethernet contact 3" x="95" y="160" width="3" height="7" rx="1" fill="#79F4D4"/>
+<rect id="Ethernet contact 4" x="101" y="160" width="3" height="7" rx="1" fill="#79F4D4"/>
+</g>
+</svg>
