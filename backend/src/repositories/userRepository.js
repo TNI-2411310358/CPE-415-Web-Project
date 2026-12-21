@@ -4,7 +4,7 @@ import pool from '../config/db.js';
 // ----Register part----
 
 export async function findUserByUsername(username) {
-    const [rows] = await pool.query(
+    const [rows] = await pool.execute(
         'SELECT * FROM users WHERE username = ? LIMIT 1',
         [username]
     );
@@ -13,7 +13,7 @@ export async function findUserByUsername(username) {
 }
 
 export async function findUserByEmail(email) {
-    const [rows] = await pool.query(
+    const [rows] = await pool.execute(
         'SELECT id FROM users WHERE email = ? LIMIT 1',
         [email]
     );
@@ -22,7 +22,7 @@ export async function findUserByEmail(email) {
 }
 
 export async function createUser(user) {
-    const [result] = await pool.query(
+    const [result] = await pool.execute(
         `INSERT INTO users
         (username, email, full_name, password_hash, role)
         VALUES (?, ?, ?, ?, ?)`,
@@ -41,7 +41,7 @@ export async function createUser(user) {
 // ----Login part-----
 
 export async function findUserById(userId) {
-    const [rows] = await pool.query(
+    const [rows] = await pool.execute(
         `SELECT
             id,
             username,
@@ -61,7 +61,7 @@ export async function findUserById(userId) {
 
 // User Session
 export async function createUserSession(session) {
-    const [result] = await pool.query(
+    const [result] = await pool.execute(
         `INSERT INTO user_sessions
         (user_id, token_jti, ip_address, user_agent,
          expires_at, last_activity_at)
@@ -80,7 +80,7 @@ export async function createUserSession(session) {
 
 // Cancel User Session
 export async function revokeUserSession(tokenHash) {
-    const [result] = await pool.query(
+    const [result] = await pool.execute(
         `UPDATE user_sessions
          SET revoked_at = NOW()
          WHERE token_jti = ?
@@ -93,7 +93,7 @@ export async function revokeUserSession(tokenHash) {
 
 // ค้นหา Session ที่ยังใช้งานได้
 export async function findActiveUserSession(tokenHash) {
-    const [rows] = await pool.query(
+    const [rows] = await pool.execute(
         `SELECT
             u.id,
             u.username,

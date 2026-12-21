@@ -37,12 +37,12 @@ export function scheduleDeviceChecks() {
         try {
           await runInitialDeviceCheck(ownerId);
         } catch (error) {
-          console.error("Scheduled device check failed for an inventory:", error.message);
+          console.error("Scheduled device check failed for an inventory:");
         }
       }
       await recordAutomaticCheck();
     } catch (error) {
-      console.error("Could not load inventories for the scheduled device check:", error.message);
+      console.error("Could not load inventories for the scheduled device check:");
     } finally {
       running = false;
     }

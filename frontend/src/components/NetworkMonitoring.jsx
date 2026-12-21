@@ -1,3 +1,4 @@
+import { Skeleton } from "./Loading.jsx";
 import { useEffect, useState } from "react";
 import { useLocale } from "../locales/LocaleProvider.jsx";
 import { createDateTimeFormatter } from "../services/dateTime.js";
@@ -63,8 +64,9 @@ export default function NetworkMonitoring({ clockPreferences }) {
   const savedNetwork = options.find((entry) => interfaceKey(entry) === interfaceKey(settings ?? {}));
 
   return (
-    <fieldset>
-      <legend>{labels.title}</legend>
+    <section className="panel monitoring">
+      <h2>{labels.title}</h2>
+      {!settings && !message && <Skeleton label={text.discovery.loading} rows={3} />}
       {settings && (
         <>
           <p>{labels.interval} {settings.intervalMinutes} {labels.minutes}</p>
@@ -93,6 +95,6 @@ export default function NetworkMonitoring({ clockPreferences }) {
       )}
       {message && <p role={message === "saved" ? "status" : "alert"}>{labels[message]}</p>}
       {test && <p role="status">{test.ip} · {text.discovery[test.result]}{test.responseMs === null ? "" : ` · ${test.responseMs} ms`}</p>}
-    </fieldset>
+    </section>
   );
 }

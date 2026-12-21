@@ -42,7 +42,7 @@ export async function authMiddleware(req, res, next) {
         next();
 
     } catch (error) {
-        console.error('Auth Middleware Error:', error);
+        console.error('Auth Middleware Error:');
 
         return res.status(500).json({
             success: false,

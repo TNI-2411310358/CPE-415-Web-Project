@@ -11,7 +11,7 @@ try {
 
 } catch (error) {
     console.error('MySQL Connection Failed');
-    console.error(error.message);
+    process.exitCode = 1;
 
 } finally {
     await pool.end();

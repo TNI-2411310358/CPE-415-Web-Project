@@ -4,22 +4,18 @@ import LanguageSelect from "./LanguageSelect.jsx";
 export default function NavBar() {
   const { text } = useLocale();
   return (
-    <nav aria-label={text.nav.label} style={{ position: "sticky", top: 0 }}>
-      <a
-        href={window.location.href}
-        onClick={(event) => {
-          event.preventDefault();
-          window.location.reload();
-        }}
-      >
-        NIMS
-      </a>{" "}
-      <a href="/dashboard">{text.nav.dashboard}</a>{" "}
-      <a href="/devices">{text.nav.devices}</a>{" "}
-      <a href="/topology">{text.nav.topology}</a>{" "}
-      <a href="/settings">{text.nav.settings}</a>{" "}
-      <a className="nav-account-card" href="/account">{text.nav.account}</a>{" "}
-      <LanguageSelect id="nav-language" />
+    <nav className="site-nav" aria-label={text.nav.label}>
+      <div className="container">
+        <a className="brand" href="/dashboard">NIMS</a>
+        <LanguageSelect id="nav-language" compact />
+        <div className="nav-links">
+          {["dashboard", "devices", "topology", "settings", "account"].map((page) => (
+            <a key={page} href={`/${page}`} aria-current={window.location.pathname === `/${page}` ? "page" : undefined}>
+              {text.nav[page]}
+            </a>
+          ))}
+        </div>
+      </div>
     </nav>
   );
 }

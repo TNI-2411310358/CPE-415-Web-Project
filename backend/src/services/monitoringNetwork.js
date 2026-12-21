@@ -16,6 +16,6 @@ export function canCheckAddress(ip, networks) {
 export async function monitoringNetworks() {
   const settings = await readMonitoring();
   return privateInterfaces().filter(({ canScan, name, address }) =>
-    canScan && (settings.address === null || (name === settings.name && address === settings.address)),
+    canScan && name === settings.name && address === settings.address,
   );
 }

@@ -19,7 +19,7 @@ async function checkDevice(ip) {
     const { stdout } = await run(
       "ping",
       [version === 6 ? "-6" : "-4", "-n", "-c", "1", "-W", "2", ip],
-      { timeout: 4000, env: { ...process.env, LC_ALL: "C" } },
+      { timeout: 4000, env: { PATH: process.env.PATH, LC_ALL: "C" } },
     );
 
     const replyTime = stdout.match(/\btime=([\d.]+)\s*ms/);
@@ -69,9 +69,9 @@ async function saveScan(scan) {
   const output = new URL("latest.json", directory);
   const temporary = new URL(`${randomUUID()}.tmp`, directory);
 
-  await mkdir(directory, { recursive: true });
+  await mkdir(directory, { recursive: true, mode: 0o700 });
   try {
-    await writeFile(temporary, JSON.stringify(scan, null, 2) + "\n", { flag: "wx" });
+    await writeFile(temporary, JSON.stringify(scan, null, 2) + "\n", { flag: "wx", mode: 0o600 });
     await rename(temporary, output);
   } finally {
     await rm(temporary, { force: true });

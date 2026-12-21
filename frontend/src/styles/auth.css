@@ -1,0 +1,40 @@
+.auth { display: grid; grid-template-columns: 380px 1fr; min-height: 100dvh; background: white; font-size: 14px; color: #142944; }
+.auth aside { background: linear-gradient(98deg, #142b51 6%, #174272 96%); color: #f5faff; padding: 30px; }
+.auth aside strong { font-size: 25px; }
+.auth aside p { color: #bed5f7; line-height: 1.25; }
+.brand-copy span { display: flex; align-items: center; gap: 9px; border-radius: 15px; background: #1f496d; color: #b7ffe9; font-size: 12px; font-weight: 600; width: 210px; padding: 7px 12px; }
+.brand-copy h2 { font-size: 34px; margin: 22px 0 14px; max-width: 285px; }
+.brand-copy p { font-size: 15px; }
+.orbit-frame { margin: 59px -2px 25px; height: 324px; }
+.orbit { display: grid; place-items: center; position: relative; width: 324px; height: 324px; }
+.orbit > * { position: absolute; }
+.bus, .uplink { background: #517eaa; }
+.bus { width: 267px; height: 2px; top: 163px; }
+.uplink { height: 163px; width: 2px; top: 2px; }
+.orbit .node { box-sizing: content-box; background: #f0f8ff; border-radius: 13px; padding: 5px; top: 140px; }
+.router { left: 4px; }
+.pc { right: 0; }
+.orbit .wireless { top: -19px; left: 139px; }
+.pulse-left { left: 50px; top: 161px; }
+.pulse-right { left: 269px; top: 161px; }
+.robot { top: 50px; left: 71px; }
+.form-area { display: grid; place-items: center; padding: 32px; }
+.auth form { width: min(432px, 100%); display: grid; gap: 16px; }
+.auth label { margin-bottom: -9px; font-weight: 600; }
+.auth input, .auth select { width: 100%; min-width: 0; height: 44px; background: white; }
+.auth input::placeholder, .auth form p { color: #4b6079; }
+.auth form [role="alert"] { color: #a32944; }
+.auth button { background: #2054c9; color: white; min-height: 42px; }
+@media (max-width: 800px) {
+  .auth { display: block; }
+  .auth aside { display: flex; align-items: center; justify-content: space-between; padding: 20px 6%; }
+  .brand-copy { display: none; }
+  .orbit-frame { width: 130px; height: 130px; margin: 0; }
+  .orbit { transform-origin: top left; transform: scale(.4); }
+  .form-area { padding: 32px 6%; }
+  .auth input, .auth select { font-size: 16px; }
+}
+@media (max-width: 350px) {
+  .orbit-frame { width: 100px; height: 100px; }
+  .orbit { transform: scale(.3); }
+}

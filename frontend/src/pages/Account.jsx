@@ -1,3 +1,4 @@
+import { Skeleton } from "../components/Loading.jsx";
 import { useLocale } from "../locales/LocaleProvider.jsx";
 import { useEffect, useState } from "react";
 
@@ -73,38 +74,34 @@ export default function Account() {
   }, []);
 
   return (
-    <main className="account-page">
+    <main className="workspace account-page">
       <header>
         <h1>{text.nav.account}</h1>
         <p>{text.account.description}</p>
       </header>
 
-      <section aria-labelledby="account-profile-title">
-        <h2 id="account-profile-title">{text.account.profile}</h2>
-        <p role="status">{text.account[message]}</p>
-        <dl>
-          <div>
-            <dt>{text.common.fullName}</dt>
-            <dd>{user?.full_name ?? "—"}</dd>
-          </div>
-          <div>
-            <dt>{text.common.username}</dt>
-            <dd>{user?.username ?? "—"}</dd>
-          </div>
-          <div>
-            <dt>{text.common.email}</dt>
-            <dd>{user?.email ?? "—"}</dd>
-          </div>
-          <div>
-            <dt>{text.common.role}</dt>
-            <dd>{user?.role === "admin" ? text.common.admin : user?.role === "viewer" ? text.common.viewer : (user?.role ?? "—")}</dd>
-          </div>
-        </dl>
+      <section className="panel" aria-labelledby="account-profile-title">
+        <header className="panel-heading">
+          <h2 id="account-profile-title">{text.account.profile}</h2>
+          {user && <span className="tag">
+            <span className="sr-only">{text.common.role} </span>
+            {user.role === "admin" ? text.common.admin : user.role === "viewer" ? text.common.viewer : user.role}
+          </span>}
+        </header>
+        {message === "loading" && <Skeleton label={text.account.loading} rows={4} />}
+        {message === "profileError" && <p role="alert">{text.account.profileError}</p>}
+        {user && <>
+          <dl className="profile-data">
+            <div><dt>{text.common.fullName}</dt><dd>{user.full_name ?? "—"}</dd></div>
+            <div><dt>{text.common.username}</dt><dd>{user.username}</dd></div>
+            <div><dt>{text.common.email}</dt><dd>{user.email ?? "—"}</dd></div>
+          </dl>
+          <p>{user.role === "admin" ? text.account.adminAccess : text.account.viewerAccess}</p>
+        </>}
       </section>
-
-      <section aria-labelledby="account-session-title">
+      <section className="panel" aria-labelledby="account-session-title">
         <h2 id="account-session-title">{text.account.session}</h2>
-        <button type="button" disabled={loggingOut} onClick={handleLogout}>
+        <button className="primary" type="button" disabled={loggingOut} onClick={handleLogout}>
           {loggingOut ? text.account.loggingOut : text.account.logout}
         </button>
         {logoutError && <p role="alert">{text.account.logoutError}</p>}

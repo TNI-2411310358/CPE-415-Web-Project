@@ -23,9 +23,11 @@ async function hashPassword(password) {
 
 // สมัครสมาชิก
 export async function registerUser(user) {
-    const { username, email, full_name, password } = user;
+    const { username, email, full_name, password } = user ?? {};
 
-    if (!username || !email || !full_name || !password) {
+    if (![username, email, full_name, password].every(value => typeof value === 'string' && value.trim()) ||
+        username.length > 50 || email.length > 100 || full_name.length > 100 ||
+        password.length > 1024 || !/^[^@\s]+@[^@\s]+$/.test(email)) {
         throw new Error('กรุณากรอกข้อมูลให้ครบ');
     }
 
@@ -66,9 +68,10 @@ export async function registerUser(user) {
 // ----Login part----
 
 export async function loginUser(credentials, requestInfo = {}) {
-    const { username, password } = credentials;
+    const { username, password } = credentials ?? {};
 
-    if (!username || !password) {
+    if (typeof username !== 'string' || !username.trim() || username.length > 50 ||
+        typeof password !== 'string' || !password || password.length > 1024) {
         throw new Error('กรุณากรอก Username และ Password');
     }
 

@@ -11,7 +11,10 @@
     "hour24": "24時間表示",
     "preview": "プレビュー",
     "localization": "言語と地域",
-    "language": "言語"
+    "language": "言語",
+    "preferences": "環境設定",
+    "description": "NIMS 全体で使用する日時と表示言語を選択します。",
+    "options": "その他の選択肢"
   },
   "common": {
     "username": "ユーザー名",
@@ -50,9 +53,21 @@
     "shortPassword": "パスワードは8文字以上にしてください。",
     "duplicateUsername": "このユーザー名はすでに使用されています。",
     "duplicateEmail": "このメールアドレスはすでに使用されています。",
-    "thanks": "ご登録ありがとうございます",
+    "thanks": "アカウントを作成しました",
     "returning": "3秒後にログイン画面へ戻ります。",
-    "returnNow": "今すぐログイン画面へ"
+    "returnNow": "今すぐログイン画面へ",
+    "join": "接続を始めましょう",
+    "welcome": "おかえりなさい",
+    "description": "機器、接続、ネットワークの状態を一か所で確認できます。",
+    "usernameHint": "ユーザー名を入力",
+    "passwordHint": "パスワードを入力",
+    "joinDescription": "アカウントを作成して機器と接続を確認しましょう。",
+    "viewerNote": "新規アカウントには閲覧者権限が付与されます。",
+    "nameHint": "氏名を入力",
+    "chooseName": "ユーザー名を設定",
+    "choosePassword": "パスワードを設定",
+    "repeatPassword": "パスワードを再入力",
+    "back": "ログインに戻る"
   },
   "account": {
     "description": "プロフィールとアクセス権限を確認できます。",
@@ -62,7 +77,9 @@
     "session": "セッション",
     "logout": "ログアウト",
     "loggingOut": "ログアウト中…",
-    "logoutError": "ログアウトできませんでした。もう一度お試しください。"
+    "logoutError": "ログアウトできませんでした。もう一度お試しください。",
+    "adminAccess": "管理者はネットワーク監視の設定とサブネットのスキャンもできます。",
+    "viewerAccess": "閲覧者は機器の状態とトポロジーを確認できます。"
   },
   "devices": {
     "description": "ネットワーク機器を管理・監視",
@@ -107,10 +124,21 @@
     "removeFailed": "デバイスを削除できませんでした。再読み込みしてもう一度お試しください。"
   },
   "dashboard": {
-    "description": "保存済みデバイスの状態を確認できます。",
+    "description": "オンラインの機器、要確認の項目、次の操作を確認できます。",
     "attention": "要確認",
     "openList": "デバイス一覧を開く",
-    "noAttention": "警告または到達不可の保存済みデバイスはありません。"
+    "noAttention": "警告または到達不可の保存済みデバイスはありません。",
+    "heading": "ネットワーク概要",
+    "topology": "トポロジーを開く",
+    "health": "機器の状態",
+    "total": "登録済み",
+    "online": "応答あり",
+    "warning": "要確認",
+    "offline": "応答なし",
+    "issues": "確認が必要な機器から調べましょう。",
+    "discovery": "機器の検出",
+    "review": "検出した機器を追加する前に確認してください。",
+    "discover": "サブネット内の機器を検索"
   },
   "discovery": {
     "title": "ネットワーク探索",
@@ -120,6 +148,7 @@
     "interface": "サーバーインターフェース",
     "choose": "インターフェースを選択",
     "scan": "サブネットを探索",
+    "chooseMonitoring": "スキャン前に設定で接続済みのプライベート /24 を選択してください。",
     "noNetworks": "探索には Linux または WSL に直接接続されたプライベート /24 が必要です。",
     "signIn": "ネットワーク探索を利用するにはログインしてください。",
     "adminRequired": "ネットワーク探索には管理者アカウントが必要です。",
@@ -133,7 +162,14 @@
     "check_error": "確認に失敗",
     "endDevice": "エンドデバイス",
     "addDiscovered": "デバイスに追加",
-    "noReplies": "このスキャンに応答した IP アドレスはありません。"
+    "noReplies": "このスキャンに応答した IP アドレスはありません。",
+    "instructions": "許可されたサブネットを選択し、結果を確認してから機器を追加してください。",
+    "managed": "管理対象のサブネット",
+    "chooseSubnet": "サブネットを選択",
+    "authorized": "管理権限のあるネットワークのみスキャンしてください。",
+    "start": "スキャン開始",
+    "review": "結果の確認",
+    "reviewHint": "保存する前に各機器を確認してください。"
   },
   "monitoring": {
     "title": "ネットワーク監視",
@@ -162,5 +198,20 @@
     "ongoing": "応答待ち",
     "duration": "到達不可の継続時間",
     "close": "閉じる"
+  },
+  "topology": {
+    "title": "ネットワークマップ",
+    "description": "ネットワーク機器の配置と接続を確認できます。",
+    "local": "手動接続 · このブラウザーのみ",
+    "status": "機器の状態",
+    "noLinks": "接続がありません。機器を編集して接続先を設定してください。",
+    "connect": "既存の機器に接続（任意）",
+    "none": "接続なし",
+    "hint": "接続はこのブラウザーにのみ保存されます。",
+    "failed": "機器を保存しましたが、接続は保存できませんでした。",
+    "addHint": "機器を登録し、必要に応じて接続先を設定します。",
+    "editHint": "機器の情報と接続先を更新します。",
+    "deleteHint": "機器とその接続を削除します。",
+    "connected": "接続先"
   }
 }

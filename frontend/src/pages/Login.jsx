@@ -1,3 +1,4 @@
+import AuthLayout from "../components/AuthLayout.jsx";
 import { useLocale } from "../locales/LocaleProvider.jsx";
 import { useState } from 'react';
 
@@ -34,27 +35,27 @@ export default function Login() {
   }
 
   return (
-    <>
-      <h1>{text.auth.login}</h1>
+    <AuthLayout>
       <form onSubmit={handleSubmit}>
+        <h1>{text.auth.logIn}</h1>
+        <p>{text.auth.requiredLogin}</p>
         <label htmlFor="username">{text.common.username}</label>
-        <input id="username" name="username" type="text" autoComplete="username" required />
-        <br />
+        <input id="username" name="username" placeholder={text.auth.usernameHint} type="text" autoComplete="username" required />
         <label htmlFor="password">{text.common.password}</label>
         <input
           id="password"
           name="password"
           type="password"
+          placeholder={text.auth.passwordHint}
           autoComplete="current-password"
           required
         />
-        <br />
+        <button type="submit">{text.auth.logIn}</button>
         <p>
           {text.auth.newHere}{" "}<a href="/register">{text.auth.createLink}</a>
         </p>
-        <button type="submit">{text.auth.logIn}</button>
-        <p role="status">{message}</p>
+        {message && <p role="alert">{message}</p>}
       </form>
-    </>
+    </AuthLayout>
   );
 }

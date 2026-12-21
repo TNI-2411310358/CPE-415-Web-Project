@@ -1,3 +1,5 @@
+import "./styles/nims.css";
+import "./styles/workspace.css";
 import { createRoot } from 'react-dom/client';
 import { createElement, Fragment } from 'react';
 import Login from './pages/Login.jsx'

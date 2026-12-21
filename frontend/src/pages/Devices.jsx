@@ -1,5 +1,6 @@
+import { canConnect, clearLinks, readParents, saveParent } from "../services/topology.js";
+import { Skeleton } from "../components/Loading.jsx";
 import { useLocale } from "../locales/LocaleProvider.jsx";
-import DeviceSummary from "../components/DeviceSummary.jsx";
 import DeviceList from "../components/DeviceList.jsx";
 import NetworkDiscovery from "../components/NetworkDiscovery.jsx";
 import { useRef, useState } from "react";
@@ -14,6 +15,9 @@ export default function Devices() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
 
+  const parents = readParents(devices ?? []);
+  const [parent, setParent] = useState("");
+  const [linkError, setLinkError] = useState(false);
   const [removing, setRemoving] = useState(null);
   const [removeError, setRemoveError] = useState(false);
 
@@ -27,6 +31,7 @@ export default function Devices() {
     }
     if (discoveredIp) form.elements.namedItem("ipAddress").value = discoveredIp;
     setEditingId(device?.id ?? null);
+    setParent(String(parents.get(device?.id) ?? ""));
     setSaveError("");
     deviceDialog.current.showModal();
   }
@@ -48,6 +53,12 @@ export default function Devices() {
         ? [...current, device]
         : current.map((entry) => entry.id === editingId ? device : entry));
       deviceDialog.current.close();
+      try {
+        saveParent(device.id, parent);
+        setLinkError(false);
+      } catch {
+        setLinkError(true);
+      }
     } catch (error) {
       const code = error.message;
       setSaveError(["duplicateIp", "invalidDevice", "notFound"].includes(code) ? code : "saveFailed");
@@ -57,12 +68,13 @@ export default function Devices() {
   }
 
   async function removeDevice(device) {
-    if (!window.confirm(`${text.devices.confirmRemove} ${device.name}`)) return;
+
     setRemoving(device.id);
     setRemoveError(false);
     try {
       await deviceRequest({ method: "DELETE" }, device.id);
       setDevices((current) => current.filter(({ id }) => id !== device.id));
+      clearLinks(devices, device.id);
     } catch {
       setRemoveError(true);
     } finally {
@@ -77,20 +89,28 @@ export default function Devices() {
   }
 
   return (
-    <main className="devices-page">
-      <h1>{text.nav.devices}</h1>
-      <h2>{text.devices.description}</h2>
-      <DeviceSummary devices={devices} />
+    <main className="container devices-page">
+      <header className="toolbar">
+        <div>
+          <h1>{text.nav.devices}</h1>
+          <p>{text.devices.description}</p>
+        </div>
+        <div className="actions">
+          <NetworkDiscovery devices={devices} onScanComplete={updateHealth}
+            onAddDiscovered={(ip) => openDeviceForm(null, ip)} />
+          <button type="button" disabled={!devices} onClick={() => openDeviceForm()}>
+            {text.devices.add}
+          </button>
+        </div>
+      </header>
       {initialChecking && <p role="status">{text.devices.initialChecking}</p>}
 
-      <button type="button" disabled={!devices} onClick={() => openDeviceForm()}>
-        {text.devices.add}
-      </button>
-
-      <dialog ref={deviceDialog} aria-labelledby="device-dialog-title" onCancel={(event) => { if (saving) event.preventDefault(); }}>
+      <dialog className="device-editor" ref={deviceDialog} aria-labelledby="device-dialog-title" onCancel={(event) => { if (saving) event.preventDefault(); }}>
         <h2 id="device-dialog-title">{editingId === null ? text.devices.add : text.devices.editDevice}</h2>
 
+        <p>{editingId === null ? text.topology.addHint : text.topology.editHint}</p>
         <form ref={deviceForm} onSubmit={handleSaveDevice}>
+          <div className="device-fields">
           <p>
             <label>
               {text.devices.name} <input name="name" maxLength={100} required />
@@ -120,20 +140,38 @@ export default function Devices() {
             </label>
           </p>
 
-          <button type="button" disabled={saving} onClick={() => deviceDialog.current.close()}>
+          </div>
+          <label>{text.topology.connect}
+            <select value={parent} disabled={saving} onChange={(event) => setParent(event.target.value)}>
+              <option value="">{text.topology.none}</option>
+              {devices?.filter(({ id }) => canConnect(parents, editingId, id)).map((entry) => (
+                <option key={entry.id} value={entry.id}>{entry.name} · {entry.ipAddress}</option>
+              ))}
+            </select>
+          </label>
+          <small>{text.topology.hint}</small>
+          <footer>
+          <button className="secondary" type="button" disabled={saving} onClick={() => deviceDialog.current.close()}>
             {text.devices.cancel}
           </button>
-          <button type="submit" disabled={saving}>{saving ? text.devices.saving : text.devices.save}</button>
+          <button className="primary" type="submit" disabled={saving}>
+            {saving ? text.devices.saving : editingId === null ? text.devices.add : text.devices.save}
+          </button>
+          </footer>
           {saveError && <p role="alert">{text.devices[saveError]}</p>}
         </form>
       </dialog>
 
+      {linkError && <p role="alert">{text.topology.failed}</p>}
       {removeError && <p role="alert">{text.devices.removeFailed}</p>}
-      {devices && <DeviceList devices={devices} onEdit={openDeviceForm} onRemove={removeDevice} removing={removing} />}
+      {devices && <DeviceList devices={devices} parents={parents} onEdit={openDeviceForm} onRemove={removeDevice} removing={removing} />}
       {!devices && (loadError
         ? <p role="alert">{text.devices.loadFailed}</p>
-        : <p role="status">{text.devices.loading}</p>)}
-      <NetworkDiscovery devices={devices} onScanComplete={updateHealth} onAddDiscovered={devices ? (ip) => openDeviceForm(null, ip) : null} />
+        : <section className="inventory panel">
+            <h2>{text.devices.list}</h2>
+            <p>{text.devices.loading}</p>
+            <Skeleton label={text.devices.loading} rows={5} />
+          </section>)}
     </main>
   );
 }
