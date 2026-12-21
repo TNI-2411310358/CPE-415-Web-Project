@@ -1,6 +1,6 @@
 # NIMS
 
-NIMS is a Network Infrastructure Management System built with React, Express, and a MySQL-compatible database. It includes registration, login, a signed-in account profile, and sample Dashboard and Devices views.
+NIMS is a Network Infrastructure Management System built with React, Express, and a MySQL-compatible database. It includes per-account device inventory, a health dashboard, check history, a manual topology map, and Admin-only subnet discovery.
 
 ## Local development
 
