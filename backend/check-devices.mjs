@@ -78,27 +78,36 @@ async function saveScan(scan) {
   }
 }
 
-export async function checkAddresses(targets, { onResult = () => {}, onError = () => {} } = {}) {
-  const batchSize = 16;
+export async function checkAddresses(targets, {
+  onResult = () => {},
+  onError = () => {},
+  keepResult = () => true,
+  concurrency = 16,
+} = {}) {
   const results = [];
+  let next = 0;
 
-  for (let start = 0; start < targets.length; start += batchSize) {
-    const batch = targets.slice(start, start + batchSize);
-    const checks = await Promise.all(batch.map(async (target) => {
-      const result = await collectCheck(target, onError);
+  async function worker() {
+    while (next < targets.length) {
+      const index = next++;
+      const result = await collectCheck(targets[index], onError);
       onResult(result);
-      return result;
-    }));
-    results.push(...checks);
+      if (keepResult(result)) results[index] = result;
+    }
   }
 
-  return results;
+  await Promise.all(Array.from({ length: Math.min(concurrency, targets.length) }, worker));
+  return results.flat();
 }
 
 export async function scanSubnet(ip, callbacks) {
   const targets = getScanTargets(ip);
   const startedAt = new Date().toISOString();
-  const results = await checkAddresses(targets, callbacks);
+  const results = await checkAddresses(targets, {
+    ...callbacks,
+    concurrency: 32,
+    keepResult: ({ result }) => result === "reply",
+  });
   const scan = {
     inputIp: ip,
     subnet: `${targets[0].split(".").slice(0, 3).join(".")}.0/24`,
@@ -120,7 +129,10 @@ async function main(args) {
   };
 
   if (args[0] === "--scan" && args.length === 2) {
-    await scanSubnet(args[1], { onResult, onError });
+    await scanSubnet(args[1], {
+      onResult: (result) => { if (result.result === "reply") onResult(result); },
+      onError,
+    });
     console.error("Scan results saved to backend/scan-results/latest.json");
   } else if (args.length && args[0] !== "--scan") {
     for (const ip of args) {

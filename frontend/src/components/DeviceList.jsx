@@ -1,3 +1,5 @@
+import { useState } from "react";
+import DeviceCheckHistory from "./DeviceCheckHistory.jsx";
 import { createDateTimeFormatter } from "../services/dateTime.js";
 import { useLocale } from "../locales/LocaleProvider.jsx";
 
@@ -6,6 +8,7 @@ const statusLabels = { Online: "online", Warning: "warning", Offline: "offline",
 export default function DeviceList({ devices, onEdit, onRemove, removing }) {
   const { language, text } = useLocale();
   const clock = createDateTimeFormatter(language);
+  const [historyDevice, setHistoryDevice] = useState(null);
   return (
     <section>
       <h2>{text.devices.list}</h2>
@@ -50,6 +53,12 @@ export default function DeviceList({ devices, onEdit, onRemove, removing }) {
                     menu.querySelector("summary").focus();
                     onEdit(device);
                   }}>{text.devices.edit}</button>
+                  <button type="button" onClick={(event) => {
+                    const menu = event.currentTarget.closest("details");
+                    menu.open = false;
+                    menu.querySelector("summary").focus();
+                    setHistoryDevice(device);
+                  }}>{text.history.title}</button>
                   <button type="button" disabled={removing !== null} onClick={() => onRemove(device)}>
                     {text.devices.remove}
                   </button>
@@ -59,6 +68,7 @@ export default function DeviceList({ devices, onEdit, onRemove, removing }) {
           ))}
         </tbody>
       </table>
+      {historyDevice && <DeviceCheckHistory device={historyDevice} onClose={() => setHistoryDevice(null)} />}
     </section>
   );
 }

@@ -3,6 +3,12 @@ import { createDateTimeFormatter } from "../services/dateTime.js";
 import { useState } from "react";
 import { useLocale } from "../locales/LocaleProvider.jsx";
 
+function compareScanResults(first, second) {
+  // All results in a scan share the same /24 prefix.
+  const hostNumber = ({ ip }) => Number(ip.slice(ip.lastIndexOf(".") + 1));
+  return hostNumber(first) - hostNumber(second);
+}
+
 export default function NetworkDiscovery({ devices, onScanComplete, onAddDiscovered }) {
   const { language, text } = useLocale();
   const clock = createDateTimeFormatter(language);
@@ -39,7 +45,7 @@ export default function NetworkDiscovery({ devices, onScanComplete, onAddDiscove
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ address }),
       });
-      setScan(result);
+      setScan({ ...result, results: [...result.results].sort(compareScanResults) });
       onScanComplete(result.results);
     } catch (error) {
       setError(error.message);
@@ -77,7 +83,8 @@ export default function NetworkDiscovery({ devices, onScanComplete, onAddDiscove
           {!interfaces.some((entry) => entry.canScan) && <p>{labels.noNetworks}</p>}
         </form>
       )}
-      {scan && (
+      {scan?.results.length === 0 && <p role="status">{labels.noReplies}</p>}
+      {scan?.results.length > 0 && (
         <table>
           <caption>{scan.subnet}</caption>
           <thead>

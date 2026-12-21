@@ -5,17 +5,18 @@
 1. Start MariaDB, Express, and Vite using the [local CLI guide](local-setup-cli.md). If your database settings are in `database/.env`, start Express from `backend/` with `node --env-file=../database/.env --watch src/server.js`.
 2. Sign in with an existing administrator account and open **Devices → Network discovery**.
 3. Click **Load server interfaces**, then select a private IPv4 interface with a directly connected `/24`. The interface belongs to the Express host. Under WSL, that means the WSL network interface.
-4. Click **Scan subnet**. The result table shows IP, ping result, response time, and check time. A missing reply means the Express host received no ICMP response.
+4. Click **Scan subnet**. The result table shows only IPs that replied, in ascending order, with their response time and check time.
 5. Run `node check-host-network.mjs` from `backend/` for a local adapter and route snapshot. Run `node check-devices.mjs --scan 192.168.1.1` for a standalone scan of a subnet you manage.
 
 ## What changed
 
-1. [check-devices.mjs](../backend/check-devices.mjs) exports the existing ping scan for Express and keeps the standalone CLI. It checks host addresses 1–254, runs at most 16 checks in parallel, and records `reply`, `no_reply`, or `check_error`.
-2. A completed scan atomically replaces `backend/scan-results/latest.json`. It stores scan timestamps, the subnet, and a result for each host. The API returns that same result in the scan response.
-3. [hostNetwork.js](../backend/src/services/hostNetwork.js) supplies interface data to both the API and [check-host-network.mjs](../backend/check-host-network.mjs). The CLI snapshot remains in `backend/host-config/latest.json`. Both output directories are Git-ignored.
-4. [networkRoutes.js](../backend/src/routes/networkRoutes.js) uses the existing bearer-session and admin middleware. `GET /api/network/host` lists private interface names, IP addresses, CIDRs, and scan eligibility. MAC addresses and raw Windows configuration stay in the local snapshot.
-5. `POST /api/network/scan` accepts the server interface's IPv4 `address`. Express validates it against live interface data and accepts directly connected private `/24` networks on Linux and WSL. An in-progress scan returns HTTP 409 for another valid scan request.
-6. [NetworkDiscovery.jsx](../frontend/src/components/NetworkDiscovery.jsx) adds the interface picker and result table to Devices. Its labels and messages follow the current English, Thai, or Japanese locale.
+1. [check-devices.mjs](../backend/check-devices.mjs) exports the ping scan for Express and keeps the standalone CLI. Discovery checks host addresses 1–254 with up to 32 probes in flight. Each free slot immediately starts the next IP, while individual probes keep their two-second reply window. Checks of saved devices outside discovery use up to 16 slots.
+2. A completed scan atomically replaces `backend/scan-results/latest.json`. The report stores the subnet, timestamps, and one entry per replying IP in ascending order. The API and `--scan` terminal output also list only replies. A scan with no replies saves an empty results array.
+3. During discovery, outcomes for already saved IPs still update inventory health. Misses and check errors stay out of the discovery report.
+4. [hostNetwork.js](../backend/src/services/hostNetwork.js) supplies interface data to both the API and [check-host-network.mjs](../backend/check-host-network.mjs). The CLI snapshot remains in `backend/host-config/latest.json`. Both output directories are Git-ignored.
+5. [networkRoutes.js](../backend/src/routes/networkRoutes.js) uses the existing bearer-session and admin middleware. `GET /api/network/host` lists private interface names, IP addresses, CIDRs, and scan eligibility. MAC addresses and raw Windows configuration stay in the local snapshot.
+6. `POST /api/network/scan` accepts the server interface's IPv4 `address`. Express validates it against live interface data and accepts directly connected private `/24` networks on Linux and WSL. An in-progress scan returns HTTP 409 for another valid scan request.
+7. [NetworkDiscovery.jsx](../frontend/src/components/NetworkDiscovery.jsx) adds the interface picker and result table to Devices. Its labels and messages follow the current English, Thai, or Japanese locale.
 
 Full subnet discovery runs on demand. Use Network Monitoring in Settings to choose the network for automatic checks.
 

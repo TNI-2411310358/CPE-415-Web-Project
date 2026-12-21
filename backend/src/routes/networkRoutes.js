@@ -54,9 +54,12 @@ router.post("/scan", async (req, res) => {
 
   scanning = true;
   try {
-    const scan = await scanSubnet(network.address);
     const savedIps = new Set((await listDevices(req.user.id)).map(({ ipAddress }) => ipAddress));
-    await recordDeviceChecks(req.user.id, scan.results.filter(({ ip }) => savedIps.has(ip)));
+    const savedChecks = [];
+    const scan = await scanSubnet(network.address, {
+      onResult: (check) => { if (savedIps.has(check.ip)) savedChecks.push(check); },
+    });
+    await recordDeviceChecks(req.user.id, savedChecks);
 
     const devicesByIp = new Map((await listDevices(req.user.id)).map((device) => [device.ipAddress, device]));
     res.json({
