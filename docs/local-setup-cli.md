@@ -78,6 +78,8 @@ Apply [003_add_device_health_and_monitoring.sql](../database/migrations/003_add_
 GRANT DELETE ON nims_db.devices TO 'nims_app'@'127.0.0.1';
 ```
 
+Apply [004_create_device_check_history.sql](../database/migrations/004_create_device_check_history.sql) once after migration 003. The existing schema-level grant covers the history table. For table-specific grants, provide the app account `SELECT` and `INSERT` on `device_check_history`.
+
 The Devices page saves each device to the signed-in user's inventory. The same user can save an IP address once. A newly saved device starts with the Unknown status.
 
 ## 4. Verify the connection and start Express

@@ -42,7 +42,8 @@ The React frontend uses JavaScript and JSX. Vite serves it locally and builds th
 6. Results show responding addresses in ascending order, with any saved name and type, response time, and check time. A responding unsaved address appears as an **End device**. **Add to Devices** opens the Add Device form with that IP filled in. [NetworkDiscovery.jsx](../../frontend/src/components/NetworkDiscovery.jsx)
 7. A reply makes a saved device Online. One or two misses show Warning, and three show Unreachable. Last checked displays the latest probe, while Last ping reply retains the most recent successful response. Check errors appear beside Last checked and preserve the previous health state. [Network discovery implementation](../network-discovery.md)
 
-8. **Remove** in the row menu prompts for confirmation, removes the device, and removes it from future monitoring.
+8. **Check history** in the row menu opens the latest ping observations and an outage summary. It uses the selected clock format and time zone. [Device check history](../device-check-history.md)
+9. **Remove** in the row menu prompts for confirmation, removes the device, and removes it from future monitoring.
 
 ## Topology, Settings, and Account
 

@@ -147,5 +147,20 @@
     "saved": "Monitoring network saved.",
     "invalidNetwork": "Choose a connected network or enter a host IP on the monitoring subnet.",
     "requestFailed": "Could not complete the monitoring request."
+  },
+  "history": {
+    "title": "Check history",
+    "loading": "Loading check history…",
+    "failed": "Could not load check history.",
+    "empty": "No checks recorded for this address yet.",
+    "recent": "Latest 100 checks",
+    "result": "Ping result",
+    "outage": "Most recent outage",
+    "firstMiss": "First missed reply",
+    "unreachableSince": "Marked unreachable",
+    "recovered": "Recovered",
+    "ongoing": "Awaiting a successful reply",
+    "duration": "Unreachable duration",
+    "close": "Close"
   }
 }

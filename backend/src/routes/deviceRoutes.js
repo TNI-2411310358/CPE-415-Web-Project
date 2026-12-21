@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { isIP } from "node:net";
 import { authMiddleware } from "../middleware/authMiddleware.js";
-import { createDevice, listDevices, removeDevice, updateDevice } from "../repositories/deviceRepository.js";
+import { createDevice, listDevices, readDeviceCheckHistory, removeDevice, updateDevice } from "../repositories/deviceRepository.js";
 import { runInitialDeviceCheck } from "../services/initialDeviceCheck.js";
 
 const router = Router();
@@ -48,6 +48,12 @@ router.param("id", (req, res, next, value) => {
   }
   res.locals.deviceId = id;
   next();
+});
+
+router.get("/:id/history", async (req, res) => {
+  const history = await readDeviceCheckHistory(req.user.id, res.locals.deviceId);
+  if (!history) return res.status(404).json({ code: "notFound" });
+  res.json(history);
 });
 
 router.put("/:id", validateDevice, async (req, res) => {
