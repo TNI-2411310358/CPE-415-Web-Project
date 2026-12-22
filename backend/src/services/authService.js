@@ -1,5 +1,5 @@
-import { randomBytes, scrypt as scryptCallback,createHash, timingSafeEqual } from 'node:crypto';
-import { promisify } from 'node:util';
+import { createHash, randomBytes } from 'node:crypto';
+import { hashPassword, verifyPassword } from './passwords.js';
 
 // ----Register part----
 import {
@@ -9,17 +9,6 @@ import {
     createUserSession,
     revokeUserSession
 } from '../repositories/userRepository.js';
-
-const scrypt = promisify(scryptCallback);
-
-// เข้ารหัส Password
-async function hashPassword(password) {
-    const salt = randomBytes(16).toString('hex');
-
-    const derivedKey = await scrypt(password, salt, 64);
-
-    return `scrypt$${salt}$${derivedKey.toString('hex')}`;
-}
 
 // สมัครสมาชิก
 export async function registerUser(user) {
@@ -122,23 +111,6 @@ export async function loginUser(credentials, requestInfo = {}) {
             role: user.role
         }
     };
-}
-
-async function verifyPassword(password, storedHash) {
-    const [algorithm, salt, key] = storedHash.split('$');
-
-    if (algorithm !== 'scrypt' || !salt || !key) {
-        return false;
-    }
-
-    const derivedKey = await scrypt(password, salt, 64);
-    const storedKey = Buffer.from(key, 'hex');
-
-    if (storedKey.length !== derivedKey.length) {
-        return false;
-    }
-
-    return timingSafeEqual(derivedKey, storedKey);
 }
 
 // Logout User
